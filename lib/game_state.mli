@@ -27,20 +27,16 @@ type t = {
 }
 
 (* Create a new game state with two players *)
-val create : 
-  string -> float ->  (* Player 1 name and initial bankroll *)
-  string -> float ->  (* Player 2 name and initial bankroll *)
-  float ->            (* Small blind amount *)
-  t
+val create : string -> string -> float -> float -> t
 
 (* Update the pot size *)
 val update_pot : t -> float -> t
+
+(*Progresses game*)
+val new_round: t -> t
 
 (* Update a specific player's bankroll *)
 val update_player_bankroll : t -> string -> float -> t
 
 (* Get a player's current bankroll *)
 val get_player_bankroll : t -> string -> float
-
-(* Check if a player can afford the current bet *)
-val can_afford_bet : t -> string -> float -> bool
