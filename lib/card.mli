@@ -11,13 +11,13 @@ type rank =
   | Jack
   | Queen
   | King
-  | Ace
+  | Ace  (** Alias for the rank of a card *)
 
 type suit =
   | Hearts
   | Diamonds
   | Clubs
-  | Spades
+  | Spades  (** Alias for the suit of a card *)
 
 type card = rank * suit
 (** Alias for a card with a rank and a suit *)

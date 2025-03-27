@@ -1,16 +1,20 @@
-type t
+type deck = Card.card list
+(** Alias for a deck of cards *)
 
-(* Create a full deck *)
-val create : unit -> t
+val create : unit -> deck
+(** [create ()] initializes a standard 52-card deck in order *)
 
-(* Shuffle  deck *)
-val shuffle : t -> t
+val shuffle : deck -> deck
+(** [shuffle deck] randomizes the order of the cards in [deck] and returns the
+    shuffled deck *)
 
-(* Draw a specific number of cards *)
-val draw : t -> int -> Card.t list * t
+val draw : deck -> int -> Card.card list * deck
+(** [draw deck n] removes [n] cards from the top of [deck] and returns them
+    along with the updated deck. If there are fewer than [n] cards in the deck,
+    all remaining cards are drawn *)
 
-(* Get remaining card count *)
-val card_count : t -> int
+val card_count : deck -> int
+(** [card_count deck] returns the number of cards remaining in [deck] *)
 
-(* Check if deck is empty *)
-val is_empty : t -> bool
+val is_empty : deck -> bool
+(** [is_empty deck] checks if [deck] is empty *)
