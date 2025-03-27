@@ -1,2 +1,1 @@
-(** take two attributes, outputs call or fold, takes in game state, and hand of solver*)
-
+val output_decision : Game_state.t -> Card.card * Card.card -> bool
