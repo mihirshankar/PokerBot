@@ -1,0 +1,4 @@
+(executable
+ (public_name nlh)
+ (name main)
+ (libraries nlh))

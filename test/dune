@@ -1,0 +1,4 @@
+(test
+ (name test_nlh)
+ (libraries ounit2 nlh)
+ (deps (glob_files_rec ../data/*))) 
