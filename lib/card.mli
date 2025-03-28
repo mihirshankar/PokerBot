@@ -22,6 +22,14 @@ type suit =
 type card = rank * suit
 (** Alias for a card with a rank and a suit *)
 
+val get_suit : card -> suit
+(**[get_suit card] returns the suit of the given card *)
+
+val rank_value : card -> int
+(**[rank_value card] converts the rank of a card into an integer value
+   representing its rank, with 2 corresponding to 2 and 14 corresponding to Ace
+*)
+
 val to_string : card -> string
 (** [to_string card] converts a card to its string representation *)
 

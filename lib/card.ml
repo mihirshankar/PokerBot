@@ -45,7 +45,8 @@ let suit_to_string = function
 let to_string (r, s) =
   Printf.sprintf "%s of %s" (rank_to_string r) (suit_to_string s)
 
-let rank_value = function
+let rank_value (card : card) =
+  match fst card with
   | Two -> 2
   | Three -> 3
   | Four -> 4
@@ -60,7 +61,9 @@ let rank_value = function
   | King -> 13
   | Ace -> 14
 
-let compare (r1, _) (r2, _) = rank_value r1 - rank_value r2
+let get_rank card = fst card
+let get_suit card = snd card
+let compare card1 card2 = rank_value card1 - rank_value card2
 
 let string_to_rank = function
   | "2" -> Two

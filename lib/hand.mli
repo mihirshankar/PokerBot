@@ -1,19 +1,37 @@
 open Card
 
-type hand = card list
-(** An alias for a hand, which represents the set of 5 cards made from the 2
-    hole cards the player possesses and the 3 cards from the board that make the
-    best ranking hand for the player *)
+type hand =
+  | HighCard
+  | OnePair
+  | TwoPair
+  | ThreeKind
+  | Straight
+  | Flush
+  | FullHouse
+  | FourKind
+  | StraightFlush
+  | RoyalFlush
 
-val create_hand : card list -> hand
-(** [create_hand cards] creates a hand from a list of cards *)
+val hands : string list
 
-val hand_strength : hand -> int
-(** [hand_strength hand] returns the strength of the hand as an integer. A
-    higher value indicates a stronger hand *)
+type t = {
+  hand : hand;
+  strength : int list;
+}
 
-val compare_hands : hand -> hand -> int
-(** [compare_hands hand1 hand2] compares two hands by their hand strength *)
-
-val to_string : hand -> string
-(** [to_string hand] returns a string representation of a hand *)
+val get_hand : t -> hand
+val get_strength : t -> int list
+val take : int -> 'a list -> 'a list
+val find_pair : int list -> (int * int list) option
+val compare : t -> t -> int
+val check_high_card : Card.card list -> int list option
+val check_one_pair : Card.card list -> int list option
+val check_two_pair : Card.card list -> int list option
+val check_three_kind : Card.card list -> int list option
+val check_straight : Card.card list -> int list option
+val check_flush : Card.card list -> int list option
+val check_full_house : Card.card list -> int list option
+val check_four_kind : Card.card list -> int list option
+val check_straight_flush : Card.card list -> int list option
+val check_royal_flush : Card.card list -> int list option
+val calculate_hand : Card.card list -> Card.card list -> int * int list
