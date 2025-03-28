@@ -1,4 +1,4 @@
-open Game_state
+open GameState
 open Card
 
 let output_decision state (c1, c2) =
