@@ -28,7 +28,7 @@ type t = {
 
 (* Create a new game state with two players name of player, name of player,
    bankroll_1, bankroll_2, big_blind amount*)
-val create : string -> string -> float -> float -> float -> t
+val create : string -> string -> float -> float -> t
 
 (* Update the pot size *)
 val update_pot : t -> float -> t
