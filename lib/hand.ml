@@ -51,6 +51,8 @@ let compare h1 h2 =
     in
     compare_strength h1.strength h2.strength
 
+(*Inspiration for the below functions + infrastructure from
+  https://github.com/sumaddury/pokeriq/blob/main/pokeriq/made_hand.py*)
 let check_high_card total =
   let sorted_ranks = sort_ranks total in
   if List.length sorted_ranks >= 5 then Some (List.rev (take 5 sorted_ranks))
