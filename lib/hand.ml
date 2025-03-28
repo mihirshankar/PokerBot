@@ -36,7 +36,7 @@ let rec find_pair r =
 let sort_ranks total =
   let ranks = List.map rank_value total in
   let ranks = List.sort Int.compare ranks in
-  ranks
+  List.rev ranks
 
 let compare h1 h2 =
   if h1.hand < h2.hand then -1
