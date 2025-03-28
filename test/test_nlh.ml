@@ -6,10 +6,9 @@ open Nlh.GameState
 
 (** [int_print lst] prints out the values of an int list option, either
     outputting the string version of the list if it exists or None if not*)
-let int_print lst =
-  match lst with
-  | None -> "None"
-  | Some lst -> "Some [" ^ String.concat "; " (List.map string_of_int lst) ^ "]"
+let int_print (index, strength) =
+  let strength_str = String.concat "; " (List.map string_of_int strength) in
+  Printf.sprintf "(%d, [%s])" index strength_str
 
 let card_tests =
   "Card testing suite"
@@ -38,47 +37,27 @@ let hand_tests =
          ( "If the highest attainable hand is a two-pair, the two-pair hand \
             checking function should find it"
          >:: fun _ ->
-           let total =
-             [
-               (Ace, Hearts);
-               (Ace, Diamonds);
-               (King, Clubs);
-               (King, Spades);
-               (Ten, Hearts);
-             ]
-           in
-           assert_equal
-             (Some [ 14; 13; 10 ])
-             (check_two_pair total) ~printer:int_print );
+           let hole = [ (Ace, Hearts); (Ace, Diamonds) ] in
+           let board = [ (King, Clubs); (King, Spades); (Ten, Hearts) ] in
+           let expected = (2, [ 14; 13; 10 ]) in
+           assert_equal expected (calculate_hand board hole) ~printer:int_print
+         );
          ( "If the highest attainable hand is a straight, the straight hand \
             checking function sohuld find it"
          >:: fun _ ->
-           let total =
-             [
-               (Ace, Hearts);
-               (King, Diamonds);
-               (Queen, Clubs);
-               (Jack, Spades);
-               (Ten, Hearts);
-             ]
-           in
-           assert_equal (Some [ 14 ]) (check_straight total) ~printer:int_print
+           let hole = [ (Ace, Hearts); (King, Diamonds) ] in
+           let board = [ (Queen, Clubs); (Jack, Spades); (Ten, Hearts) ] in
+           let expected = (4, [ 14 ]) in
+           assert_equal expected (calculate_hand board hole) ~printer:int_print
          );
-         ( "If the highest attainable hand is a flush, the flush hand checking \
-            function sohuld find it"
+         ( "If the highest attainable hand is a flush,\n\
+           \            the flush hand checking  function sohuld find it"
          >:: fun _ ->
-           let total =
-             [
-               (Ace, Hearts);
-               (King, Hearts);
-               (Queen, Hearts);
-               (Two, Hearts);
-               (Ten, Hearts);
-             ]
-           in
-           assert_equal
-             (Some [ 14; 13; 12; 10; 2 ])
-             (check_flush total) ~printer:int_print );
+           let hole = [ (Ace, Hearts); (King, Hearts) ] in
+           let board = [ (Queen, Hearts); (Two, Hearts); (Ten, Hearts) ] in
+           let expected = (5, [ 14; 13; 12; 10; 2 ]) in
+           assert_equal expected (calculate_hand board hole) ~printer:int_print
+         );
        ]
 
 let deck_tests =
