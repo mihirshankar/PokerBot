@@ -3,6 +3,7 @@ open Card
 type hand =
   | HighCard
   | OnePair
+  | TwoPair
   | ThreeKind
   | Straight
   | Flush
@@ -10,20 +11,6 @@ type hand =
   | FourKind
   | StraightFlush
   | RoyalFlush
-
-let hands =
-  [
-    "ROYAL FLUSH";
-    "STRAIGHT FLUSH";
-    "FOUR OF A KIND";
-    "FULL HOUSE";
-    "FLUSH";
-    "STRAIGHT";
-    "THREE OF A KIND";
-    "TWO PAIR";
-    "ONE PAIR";
-    "HIGH CARD";
-  ]
 
 type t = {
   hand : hand;
@@ -38,13 +25,18 @@ let rec take n lst =
   else
     match lst with
     | [] -> []
-    | x :: xs -> x :: take (n - 1) xs
+    | h :: t -> h :: take (n - 1) t
 
 let rec find_pair r =
   match r with
   | [] -> None
-  | x :: y :: rest when x = y -> Some (x, rest)
-  | _ :: rest -> find_pair rest
+  | x :: y :: t when x = y -> Some (x, t)
+  | _ :: t -> find_pair t
+
+let sort_ranks total =
+  let ranks = List.map rank_value total in
+  let ranks = List.sort Int.compare ranks in
+  ranks
 
 let compare h1 h2 =
   if h1.hand < h2.hand then -1
@@ -60,58 +52,60 @@ let compare h1 h2 =
     compare_strength h1.strength h2.strength
 
 let check_high_card total =
-  let ranks = List.map rank_value total in
-  let ranks = List.sort Int.compare ranks in
-  if List.length ranks >= 5 then Some (List.rev (take 5 ranks)) else None
+  let sorted_ranks = sort_ranks total in
+  if List.length sorted_ranks >= 5 then Some (List.rev (take 5 sorted_ranks))
+  else None
 
 let check_one_pair total =
-  let ranks = List.map rank_value total in
-  let sorted_ranks = List.sort Int.compare ranks in
+  let sorted_ranks = sort_ranks total in
   match find_pair sorted_ranks with
-  | Some (pair, rest) -> Some (pair :: take 3 (List.rev rest))
+  | Some (pair, t) -> Some (pair :: take 3 (List.rev t))
   | None -> None
 
 let check_two_pair total =
-  let ranks = List.map rank_value total in
-  let sorted_ranks = List.sort Int.compare ranks in
+  let sorted_ranks = sort_ranks total in
   let rec find_two_pairs r =
     match r with
     | [] -> None
-    | x :: y :: rest when x = y -> (
-        match find_pair rest with
-        | Some (pair2, rest2) -> Some ([ x; pair2 ] @ take 1 (List.rev rest2))
+    | x :: y :: t when x = y -> (
+        match find_pair t with
+        | Some (pair2, t2) -> Some ([ x; pair2 ] @ take 1 (List.rev t2))
         | None -> None)
-    | _ :: rest -> find_two_pairs rest
+    | _ :: t -> find_two_pairs t
   in
   match find_two_pairs sorted_ranks with
   | Some pairs -> Some pairs
   | None -> None
 
 let check_three_kind total =
-  let ranks = List.map rank_value total in
-  let sorted_ranks = List.sort Int.compare ranks in
+  let sorted_ranks = sort_ranks total in
   let rec find_triple r =
     match r with
     | [] -> None
-    | x :: y :: z :: rest when x = y && y = z -> Some (x, rest)
-    | _ :: rest -> find_triple rest
+    | x :: y :: z :: t when x = y && y = z -> Some (x, t)
+    | _ :: t -> find_triple t
   in
   match find_triple sorted_ranks with
-  | Some (triple, rest) -> Some (triple :: take 2 (List.rev rest))
+  | Some (triple, t) -> Some (triple :: take 2 (List.rev t))
   | None -> None
 
 let check_straight total =
   let ranks = List.map rank_value total in
-  let ranks = List.sort Int.compare (List.sort_uniq Int.compare ranks) in
-  if List.length ranks >= 5 then
-    let rec find_straight r =
-      match r with
-      | [] -> None
-      | x :: xs when List.exists (fun y -> y = x + 1) xs -> Some [ x ]
-      | _ :: rest -> find_straight rest
-    in
-    find_straight ranks
-  else None
+  let ranks =
+    if List.exists (fun x -> x = 14) ranks then 1 :: ranks
+    else ranks (*handle the low ace*)
+  in
+  let sorted_ranks =
+    List.sort (fun a b -> Int.compare b a) (List.sort_uniq Int.compare ranks)
+  in
+  let rec find_straight r =
+    match r with
+    | a :: b :: c :: d :: e :: t ->
+        if a = b + 1 && b = c + 1 && c = d + 1 && d = e + 1 then Some [ a ]
+        else find_straight (b :: c :: d :: e :: t)
+    | _ -> None
+  in
+  find_straight sorted_ranks
 
 let check_flush total =
   let grouped_by_suit =
@@ -145,9 +139,9 @@ let check_full_house total =
   let rec find_full_house r =
     match r with
     | [] -> None
-    | x :: y :: z :: rest when x = y && y = z ->
-        Some ([ x; x ] @ take 3 (List.rev rest))
-    | _ :: rest -> find_full_house rest
+    | x :: y :: z :: t when x = y && y = z ->
+        Some ([ x; x ] @ take 3 (List.rev t))
+    | _ :: t -> find_full_house t
   in
   find_full_house sorted_ranks
 
@@ -157,11 +151,11 @@ let check_four_kind total =
   let rec find_four_kind r =
     match r with
     | [] -> None
-    | x :: y :: z :: w :: rest when x = y && y = z && z = w -> Some (x, rest)
-    | _ :: rest -> find_four_kind rest
+    | x :: y :: z :: w :: t when x = y && y = z && z = w -> Some (x, t)
+    | _ :: t -> find_four_kind t
   in
   match find_four_kind sorted_ranks with
-  | Some (four_kind, rest) -> Some ([ four_kind ] @ take 1 (List.rev rest))
+  | Some (four_kind, t) -> Some ([ four_kind ] @ take 1 (List.rev t))
   | None -> None
 
 let check_straight_flush total =
@@ -195,9 +189,9 @@ let calculate_hand board hole =
   let rec check_functions funcs =
     match funcs with
     | [] -> failwith "No valid hand found"
-    | f :: rest -> (
+    | f :: t -> (
         match f total with
-        | None -> check_functions rest
+        | None -> check_functions t
         | Some strength -> (List.length funcs - 1, strength))
   in
   check_functions functions
