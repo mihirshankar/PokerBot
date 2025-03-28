@@ -1,0 +1,30 @@
+---
+# Members of your group.
+group:  
+  - name: Mihir Shankar
+    netid: ms3785
+  - name: Rohan Sonakya
+    netid: rss359
+  - name: Ayan Kohli
+    netid: ak2668
+  - name: Sucheer Maddury
+    netid: sm2939
+
+# Your PM.
+pm:
+  name: Lincoln Stranger
+  netid: las535
+# Set to false if you don't want your gallery entry to be public.
+publish: false
+# Pithy title
+title: "NLH Heads-Up All-in/Fold Solver"
+# OK if this is a Cornell Github link, but public gallery viewers won't be able to see it.
+git-repo: "https://github.coecis.cornell.edu/sm2939/Functional-Four"
+# Replace the URL with your own demo video.
+demo-video-url: "TBD"
+# Write a short, attention-grabbing description of your project.
+desc: >
+  Our project is a simplified poker solver for No-Limit Hold'em Heads-Up All-In or Fold scenarios. 
+  Users can input big blind amount, manage a virtual bankroll, and face off one-on-one with a computer opponent.
+  Our solver calculates the optimal hand frequencies that should be called. Through our project, users
+  enjoy interactive gameplay and get to learn more about EV and key elements of poker strategy!
