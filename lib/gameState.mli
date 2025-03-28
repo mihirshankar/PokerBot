@@ -14,7 +14,7 @@ pot sizes
 most recent bet made by each player
 *)
 
-type t = {
+type state = {
   player1 : string;
   player2 : string;
   bankroll_p1 : float;
@@ -25,19 +25,27 @@ type t = {
   small_blind_player : string; (* name of small blind player *)
   big_blind_player : string; (* name of big blind player *)
 }
+(** Alias for all of the metrics associated with a heads-up poker game *)
 
-(* Create a new game state with two players name of player, name of player,
-   bankroll_1, bankroll_2, small_blind amount*)
-val create : string -> string -> float -> float -> float -> t
+val create : string -> string -> float -> float -> state
+(** [create player1 player2 small_blind bankroll] creates a new game state with
+    [player1] and [player2] as the players, [small_blind] as the small blind
+    amount, and both players starting with a bankroll of [bankroll] *)
 
-(* Update the pot size *)
-val update_pot : t -> float -> t
+val update_pot : state -> float -> state
+(** [update_pot gameState new_pot] returns a new game state where the pot size
+    is updated to [new_pot] *)
 
-(*Progresses game*)
-val new_round : t -> t
+val new_round : state -> state
+(** [new_round gameState] returns a frseh game state where the small blind and
+    big blind players swap and the pot size is reset to 0 *)
 
-(* Update a specific player's bankroll *)
-val update_player_bankroll : t -> string -> float -> t
+val update_player_bankroll : state -> string -> float -> state
+(** [update_player_bankroll gameState player_name to_add] returns a new game
+    state where the bankroll of player [player_name] is increased by [to_add].
+    Raises: [Failure "Player Not Found"] if [player_name] does not match an
+    existing player *)
 
-(* Get a player's current bankroll *)
-val get_player_bankroll : t -> string -> float
+val get_player_bankroll : state -> string -> float
+(** [get_player_bankroll gameState player_name] returns the bankroll of the
+    player with [player_name] *)

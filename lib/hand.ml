@@ -1,6 +1,6 @@
 open Card
 
-type hand =
+type handRanking =
   | HighCard
   | OnePair
   | TwoPair
@@ -12,8 +12,8 @@ type hand =
   | StraightFlush
   | RoyalFlush
 
-type t = {
-  hand : hand;
+type hand = {
+  hand : handRanking;
   strength : int list;
 }
 
@@ -47,7 +47,7 @@ let compare h1 h2 =
       | [], [] -> 0
       | h1 :: t1, h2 :: t2 ->
           if h1 < h2 then -1 else if h1 > h2 then 1 else compare_strength t1 t2
-      | _ -> failwith "Inconsistent strength lists"
+      | _ -> failwith "Lists in incorrect format"
     in
     compare_strength h1.strength h2.strength
 
@@ -188,7 +188,7 @@ let calculate_hand board hole =
   in
   let rec check_functions funcs =
     match funcs with
-    | [] -> failwith "No valid hand found"
+    | [] -> failwith "No valid hand"
     | f :: t -> (
         match f total with
         | None -> check_functions t

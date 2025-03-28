@@ -1,6 +1,6 @@
 open Card
 
-type hand =
+type handRanking =
   | HighCard
   | OnePair
   | TwoPair
@@ -12,19 +12,19 @@ type hand =
   | StraightFlush
   | RoyalFlush  (** Alias for poker hand rankings *)
 
-type t = {
-  hand : hand;
+type hand = {
+  hand : handRanking;
   strength : int list;
 }
 (** Alias for a classified poker hand with a given strength *)
 
-val get_hand : t -> hand
+val get_hand : hand -> handRanking
 (** [get_hand h] returns the hand classification of [h] *)
 
-val get_strength : t -> int list
+val get_strength : hand -> int list
 (** [get_strength h] returns the strength ranks of [h] *)
 
-val compare : t -> t -> int
+val compare : hand -> hand -> int
 (** [compare h1 h2] compares two hands by their strength value *)
 
 val check_high_card : Card.card list -> int list option
