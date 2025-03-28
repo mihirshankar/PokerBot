@@ -48,8 +48,9 @@ let rec main_loop () =
       exit 0
   | _ -> (
       try
-        let bb = int_of_string input in
-        let buy_in = calc_buy_in bb in
+        let big_blind = int_of_string input in
+
+        let buy_in = calc_buy_in big_blind in
         continue_loop total_bankroll
       with Failure _ ->
         Printf.printf "Invalid input. Try again.\n";
