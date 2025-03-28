@@ -10,7 +10,7 @@ type state = {
   big_blind_player : string;
 }
 
-let create player1 player2 small_blind bankroll =
+let create player1 player2 bankroll small_blind =
   {
     player1;
     player2;

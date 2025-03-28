@@ -11,7 +11,7 @@ type state = {
 }
 
 val create : string -> string -> float -> float -> state
-(**[create player1 player2 small_blind bankroll] creates a new game state from
+(**[create player1 player2 bankroll small_blind] creates a new game state from
    the name of each player, the bankroll and the size of the blind*)
 
 val update_pot : state -> float -> state
