@@ -1,59 +1,63 @@
 (* let flop_cards = ref [||] let turn = ref "" let river = ref "" let hole_cards
    = ref "" let ranges = ref "a" *)
 
-(* open NLH.Card open NLH.Deck open NLH.GameState open NLH.Hand open
-   NLH.Solver *)
+open Nlh.Card
+open Nlh.Deck
+open Nlh.GameState
+open Nlh.Hand
+open Nlh.Solver
 
-let total_bankroll = 1000
-
-let calc_buy_in big_blind =
+let calc_buy_in total_bankroll big_blind =
   let buy_in = 100 * big_blind in
   let num_buy_ins = total_bankroll / buy_in in
   Printf.printf "Buy-in (100 BB): %d\n" buy_in;
   Printf.printf "You can afford %d full buy-ins.\n" num_buy_ins;
   buy_in
 
-let rec continue_loop total_bankroll =
-  if total_bankroll <= 0 then (
+let rec continue_loop game =
+  let total_bankroll = game.bankroll_p2 in
+  if total_bankroll <= 0. then (
     Printf.printf "You have lost the game. Thank you for playing poker.\n";
     exit 0)
   else (
-    Printf.printf "\nYour current bankroll is: %d\n" total_bankroll;
+    Printf.printf "\nYour current bankroll is: %f\n" total_bankroll;
     Printf.printf "Do you want to Raise or Fold? (Enter: 'raise' or 'fold')\n";
     let action = read_line () |> String.lowercase_ascii in
     match action with
     | "raise" ->
-        let new_total = total_bankroll - 100 in
-        (* simulate betting 100 *)
+        let updated_game =
+          update_player_bankroll game game.player2 (total_bankroll -. 100.0)
+        in
         Printf.printf "You raised! 100 deducted from bankroll.\n";
-        continue_loop new_total
+        continue_loop updated_game
     | "fold" ->
         Printf.printf "You folded. Round over. No change to bankroll.\n";
-        continue_loop total_bankroll
+        continue_loop game
     | _ ->
         Printf.printf "Invalid action. Please type 'raise' or 'fold'.\n";
-        continue_loop total_bankroll)
+        continue_loop game)
 
 let rec main_loop () =
-  Printf.printf
-    "Welcome to the poker game:\n\n\
-     You start with %d amount of money.\n\
-     Enter an amount to decide the big blind, or type Exit to exit:\n"
-    total_bankroll;
+  Printf.printf "Welcome to the poker game:\n\nPlease enter your name: ";
+  let player2 = read_line () in
 
-  let input = read_line () in
-  match String.lowercase_ascii input with
-  | "exit" ->
-      Printf.printf "Thank you for playing poker.";
-      exit 0
-  | _ -> (
-      try
-        let bb = int_of_string input in
-        let buy_in = calc_buy_in bb in
-        continue_loop total_bankroll
-      with Failure _ ->
-        Printf.printf "Invalid input. Try again.\n";
-        main_loop ())
+  Printf.printf
+    "You need to decide your bankroll. Please enter a number from 100 - \
+     100,000: \n";
+  let user_bankroll = float_of_string (read_line ()) in
+
+  Printf.printf
+    "Your bankroll is:  %f. Enter an amount to decide the small blind, or type"
+    user_bankroll;
+  let input = read_line () |> String.lowercase_ascii in
+  try
+    let small_blind = float_of_string input in
+    let player1 = "Bot" in
+    let game = create player1 player2 user_bankroll user_bankroll small_blind in
+    continue_loop game
+  with Failure _ ->
+    Printf.printf "Invalid input. Try again.\n";
+    main_loop ()
 
 let () =
   Random.self_init ();

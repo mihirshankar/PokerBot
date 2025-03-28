@@ -1,6 +1,6 @@
 open Card
 
-type hand =
+type handRanking =
   | HighCard
   | OnePair
   | TwoPair
@@ -10,12 +10,10 @@ type hand =
   | FullHouse
   | FourKind
   | StraightFlush
-  | RoyalFlush
+  | RoyalFlush  (** Alias for poker hand rankings *)
 
-val hands : string list
-
-type t = {
-  hand : hand;
+type hand = {
+  hand : handRanking;
   strength : int list;
 }
 
