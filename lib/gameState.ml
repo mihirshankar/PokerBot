@@ -1,10 +1,14 @@
 let create player1 player2 small_blind bankroll = {
-  player1 = p1
-  let player2 = p2
-  let 
-
-
-  }
+  player1 = player1
+  player2 = player2
+  bankroll_p1 = bankroll
+  bankroll_p2 = bankroll
+  pot_size = bankroll / 10
+  small_blind_amount = small_blind
+  big_blind_amount = 2 * small_blind
+  small_blind_player = player1
+  big_blind_player = player2
+}
 
 let update_player gameState =
   let temp = gameState.small_blind_player in 
