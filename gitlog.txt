@@ -1,0 +1,339 @@
+commit b47dede9906512720071a34c83a9cf9df6efc14c
+Author: Mihir <ms3785@cornell.edu>
+Date:   Fri Mar 28 18:22:42 2025 -0400
+
+    Refined main method
+
+commit 073fc89c3b044c0a710b212d1e84e435218c88e0
+Author: Mihir <ms3785@cornell.edu>
+Date:   Fri Mar 28 14:36:29 2025 -0400
+
+    Cleaned up main file
+
+commit f2dbd76a10bc03ab3d252fc73d7188064be647f2
+Author: Ayan <ak2668@cornell.edu>
+Date:   Fri Mar 28 10:41:20 2025 -0400
+
+    Modified test cases to call calculate_hand function + simplified hand documentation accordingly
+
+commit 51a90647dbef4f218b7d6619f13fff2e82daaa94
+Author: Ayan <ak2668@cornell.edu>
+Date:   Fri Mar 28 10:18:11 2025 -0400
+
+    Updated game state and hand documentation
+
+commit c610d0c49b7a0a8303bc4e7aa1781d10ce20bbe0
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Fri Mar 28 01:22:24 2025 -0400
+
+    updated type in hand
+
+commit 93a949d41cf3ed8350f10a8592697a68de8e333b
+Merge: 83ba968 06fe846
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Fri Mar 28 01:20:08 2025 -0400
+
+    Merge branch 'main' of github.coecis.cornell.edu:sm2939/Functional-Four
+
+commit 06fe846eb9b77ee0dbe6618a8e724b908d717aff
+Author: Ayan <ak2668@cornell.edu>
+Date:   Fri Mar 28 01:08:59 2025 -0400
+
+    Created basic OUnit2 testing suite for card, deck, hand, and game state
+
+commit 83ba968f429b6a24ca5ced60af7c887a918fd1f7
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Thu Mar 27 23:54:22 2025 -0400
+
+    added hand documentation
+
+commit fb271012fe1e9fcc3fa18a1dc2d9520bee16fb3b
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu Mar 27 23:53:44 2025 -0400
+
+    Created files detailing installation instructions and a yaml file for the project gallery.
+
+commit 72d8e5e0c982cc8f37238f17a2d976646d8fbe57
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu Mar 27 23:43:03 2025 -0400
+
+    Added credit for hand checking algorithms
+
+commit eeecfd84af55e2a30b55bd34462275d7007d9817
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu Mar 27 23:41:12 2025 -0400
+
+    Updated mli files for gameState and solver to correct documentation. Updated type aliases in gameState and hand to better match functionality.
+
+commit 8880ba57ab30c4d36f682a76621acc3e0f9e8925
+Merge: 6cfef92 660860f
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu Mar 27 23:29:59 2025 -0400
+
+    Merge branch 'main' of github.coecis.cornell.edu:sm2939/Functional-Four
+
+commit 6cfef925644f446cd36af40123cb0e5fa880bf19
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu Mar 27 23:29:55 2025 -0400
+
+    Improved hand functionality by adding clarity to certain functions and modifying straight to handle Ace-low straights and return the highest rank straight. Wrote documentation for hand.mli file.
+
+commit 660860f2f3ee91cf92b462b95e9395ac9644a97d
+Author: Mihir <ms3785@cornell.edu>
+Date:   Thu Mar 27 22:47:51 2025 -0400
+
+    Fix syntax errors in main file
+
+commit 99ab14a3e373a713cfa2fa7e15db36b213c28190
+Author: Mihir <ms3785@cornell.edu>
+Date:   Thu Mar 27 21:02:27 2025 -0400
+
+    Updated the main file
+    
+    - implemented the main file according to the game state module
+
+commit b193e6770bc9499b29305c3cb45521e8968dc532
+Author: Mihir <ms3785@cornell.edu>
+Date:   Thu Mar 27 21:01:35 2025 -0400
+
+    Implemented the main file
+    
+    -updated the main file according to the game state module
+
+commit 25a8cbc9f24420b6fe171e9a04ad9f326359e261
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Thu Mar 27 20:52:17 2025 -0400
+
+    finished gameState and documented hand
+
+commit 4d7b39d3ab7ed00fafcebaf7713d3341aba88d2f
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Thu Mar 27 20:36:10 2025 -0400
+
+    finished create in gameState
+
+commit f67b664fb2238cd0035df1a20c623861554c3523
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Thu Mar 27 20:32:32 2025 -0400
+
+    Updates to gameState create function
+
+commit 7bf8bbaacbcf92d233beb1a408a8668ad3e8fa93
+Merge: cff6961 2897912
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Thu Mar 27 20:21:13 2025 -0400
+
+    Merge branch 'main' of github.coecis.cornell.edu:sm2939/Functional-Four
+    testing
+
+commit 2897912d39651678fa7f798280a3b727050ff2a2
+Merge: e73965d 32de4b7
+Author: Sucheer Maddury <sm2939@cornell.edu>
+Date:   Thu Mar 27 20:20:21 2025 -0400
+
+    Resolved merge conflicts.
+
+commit e73965d60e74d3a0fe5c8128e68b67b734df166e
+Author: Sucheer Maddury <sm2939@cornell.edu>
+Date:   Thu Mar 27 20:17:14 2025 -0400
+
+    Fixed module reference errors.
+
+commit cff6961b3be20a1d5c682f90c732d5fe5e2a827b
+Merge: 3d9c383 32de4b7
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Thu Mar 27 20:11:36 2025 -0400
+
+    Merge branch 'main' of github.coecis.cornell.edu:sm2939/Functional-Four
+
+commit 3d9c3836bfd9dab1f54a5ce2520688a030756400
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Thu Mar 27 20:10:41 2025 -0400
+
+    Implemented to update_player
+
+commit 32de4b70b4423417aedbb441aa26597d846840aa
+Merge: 4ac2750 45a57ee
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu Mar 27 20:10:21 2025 -0400
+
+    Merge branch 'main' of github.coecis.cornell.edu:sm2939/Functional-Four
+
+commit 4ac27506cc68cb8294fc3ab6bfff55afaf53f1b4
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu Mar 27 20:10:15 2025 -0400
+
+    Implemented the hand and hand.mli libraries, writing functions to check hands
+
+commit 45a57ee46df2ca687b963e9902131178c2247eef
+Author: Mihir <ms3785@cornell.edu>
+Date:   Thu Mar 27 20:08:05 2025 -0400
+
+    Fix spelling errors in solver and gameState
+
+commit e0437124fa9cea7d1fdfa9574c35fae79e5f316f
+Merge: 6a69884 1e2e2a6
+Author: Sucheer Maddury <sm2939@cornell.edu>
+Date:   Thu Mar 27 19:58:18 2025 -0400
+
+    Merge branch 'main' of github.coecis.cornell.edu:sm2939/Functional-Four
+
+commit 6a6988495ce8804977fa7b1214a5cdc8d7a5322b
+Author: Sucheer Maddury <sm2939@cornell.edu>
+Date:   Thu Mar 27 19:57:39 2025 -0400
+
+    Added doc comments for solver.
+
+commit 1e2e2a6733ba521fa8846008ad6acf8d9e2f4e9b
+Author: Mihir <ms3785@cornell.edu>
+Date:   Thu Mar 27 19:47:59 2025 -0400
+
+    User input buy-in. User input raise
+
+commit a028eb04be1e55369c550fd4fd1f9cef645066e9
+Merge: 45cfbd3 0fd3980
+Author: Sucheer Maddury <sm2939@cornell.edu>
+Date:   Thu Mar 27 19:47:10 2025 -0400
+
+    Merge branch 'main' of github.coecis.cornell.edu:sm2939/Functional-Four
+    
+    Merging to fix issue.
+
+commit 45cfbd3a9e14f939e4687a34f63c971c3a82a1ce
+Author: Sucheer Maddury <sm2939@cornell.edu>
+Date:   Thu Mar 27 19:42:54 2025 -0400
+
+    Implemented the stub solver function.
+
+commit 0fd39800f75bed0196706b3122368f7b4cf46d79
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Thu Mar 27 19:26:23 2025 -0400
+
+    updated game_state name to gameState
+
+commit 1d91e79183454762c11132fb83c5b2acf2f575a5
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Thu Mar 27 19:23:32 2025 -0400
+
+    Updated interface for game_state by finishing create
+
+commit 0fbbc8918f96b283495c0ec6db9e6d8e9146a6c1
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Thu Mar 27 19:14:48 2025 -0400
+
+    Made infrastructure for game_state mli
+
+commit afb9992beb2a92a99ef9a168521d66e79dbd0a12
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Thu Mar 27 19:04:49 2025 -0400
+
+    Added description for game state and solver
+
+commit 3a7badac454824f88fe5d5d25da741cf694c9907
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu Mar 27 18:59:36 2025 -0400
+
+    Wrote interface for hand file, representing a set of 5 cards that are a combination from the player's hole cards and the board
+
+commit a39af62ab28d4bfa4558fd88de89440ebff42c25
+Merge: 96920f5 44eba12
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu Mar 27 18:44:46 2025 -0400
+
+    Merge branch 'main' of github.coecis.cornell.edu:sm2939/Functional-Four
+
+commit 96920f5b979aa0dda4e166f4098427df09de072e
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu Mar 27 18:42:47 2025 -0400
+
+    Updated deck.mli interface and implemented functionality for all deck.mli functions
+
+commit 44eba128f5780ed7ee7702a7e44c5891b150c4ff
+Author: Mihir <ms3785@cornell.edu>
+Date:   Thu Mar 27 18:22:40 2025 -0400
+
+    Commented the variables that the user will input
+    
+    - this includes flop cards, hole cards, turn, river
+    - the betting history
+    - stack depth, and blind size
+
+commit 52bead815920f628b7dba4b62996f7a38bc5368c
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu Mar 27 18:01:47 2025 -0400
+
+    Implemented interface and functionality to represent a single playing card in a deck of 52 cards.
+
+commit 850020aa26f2f63679d795b213ebc287472608ce
+Author: Mihir <ms3785@cornell.edu>
+Date:   Thu Mar 27 16:46:28 2025 -0400
+
+    Implemented a mainloop to establish user interface
+
+commit be71075a36191f69ee0c450997f303510e4713e3
+Author: rss359 <19235+rss359@users.noreply.github.coecis.cornell.edu>
+Date:   Thu Mar 27 16:34:32 2025 -0400
+
+    Create deck.mli and added bare bones interface
+
+commit 7442f16c235f883c09ac0686aab3ef923f880c37
+Author: rss359 <19235+rss359@users.noreply.github.coecis.cornell.edu>
+Date:   Thu Mar 27 16:28:22 2025 -0400
+
+    Create solver.mli
+
+commit 6e550033f525f4070b09d2a57bd75e6e493cc9e7
+Author: rss359 <19235+rss359@users.noreply.github.coecis.cornell.edu>
+Date:   Thu Mar 27 16:28:11 2025 -0400
+
+    Create game_state.mli
+
+commit 990981c860a4ab56510cc140f02ad682e202bf12
+Author: rss359 <19235+rss359@users.noreply.github.coecis.cornell.edu>
+Date:   Thu Mar 27 16:27:39 2025 -0400
+
+    Create card.mli
+
+commit 935b092fa64956c312c4ebf7aa032a2cf0666f2c
+Author: rss359 <19235+rss359@users.noreply.github.coecis.cornell.edu>
+Date:   Thu Mar 27 16:27:26 2025 -0400
+
+    Create hand.mli
+
+commit 5dcaa11ad99ca2caa2598e621daaa8398fd580c2
+Author: Mihir <ms3785@cornell.edu>
+Date:   Thu Mar 27 16:07:55 2025 -0400
+
+    Initial commit
+
+commit 7691965bf512290579bef0fee5924b6c3a8bbfc5
+Author: ak2668 <19284+ak2668@users.noreply.github.coecis.cornell.edu>
+Date:   Tue Mar 11 23:52:58 2025 -0400
+
+    Update README.md
+
+commit 1dbd88e4adbf206cc49fa70579c6cb442629907b
+Author: ak2668 <19284+ak2668@users.noreply.github.coecis.cornell.edu>
+Date:   Tue Mar 11 22:28:03 2025 -0400
+
+    Update README.md
+    
+    Added Ayan's name
+
+commit c3e64cf8ad3268ee6617f090eaa3287e6428422b
+Author: rss359 <19235+rss359@users.noreply.github.coecis.cornell.edu>
+Date:   Tue Mar 11 21:19:26 2025 -0400
+
+    Update README.md with Rohan's name
+
+commit ea722658134512f2282b49796f9d965bc8de47f3
+Author: sm2939 <sm2939@cornell.edu>
+Date:   Tue Mar 11 21:16:32 2025 -0400
+
+    Sucheer: added name
+
+commit e64dd7dafa35bad5ff83c0a96f905fa6c935a2e2
+Author: sm2939 <sm2939@cornell.edu>
+Date:   Tue Mar 11 21:01:21 2025 -0400
+
+    Initial commit
