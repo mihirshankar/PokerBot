@@ -1,5 +1,9 @@
 (* let flop_cards = ref [||] let turn = ref "" let river = ref "" let hole_cards
    = ref "" let ranges = ref "a" *)
+
+(* open NLH.Card open NLH.Deck open NLH.GameState open NLH.Hand open
+   NLH.Solver *)
+
 let total_bankroll = 1000
 
 let calc_buy_in big_blind =
@@ -36,6 +40,7 @@ let rec main_loop () =
      You start with %d amount of money.\n\
      Enter an amount to decide the big blind, or type Exit to exit:\n"
     total_bankroll;
+
   let input = read_line () in
   match String.lowercase_ascii input with
   | "exit" ->
