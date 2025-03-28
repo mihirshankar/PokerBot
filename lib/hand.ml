@@ -17,6 +17,20 @@ type hand = {
   strength : int list;
 }
 
+let hands =
+  [
+    "ROYAL FLUSH";
+    "STRAIGHT FLUSH";
+    "FOUR OF A KIND";
+    "FULL HOUSE";
+    "FLUSH";
+    "STRAIGHT";
+    "THREE OF A KIND";
+    "TWO PAIR";
+    "ONE PAIR";
+    "HIGH CARD";
+  ]
+
 let get_hand h = h.hand
 let get_strength h = h.strength
 
@@ -38,7 +52,7 @@ let sort_ranks total =
   let ranks = List.sort Int.compare ranks in
   List.rev ranks
 
-let compare h1 h2 =
+let compare_hands h1 h2 =
   if h1.hand < h2.hand then -1
   else if h1.hand > h2.hand then 1
   else
