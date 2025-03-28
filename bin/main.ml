@@ -7,8 +7,6 @@ open Nlh.GameState
 open Nlh.Hand
 open Nlh.Solver
 
-(* ====== EXISTING LOGIC, FIXED ====== *)
-
 let calc_buy_in total_bankroll big_blind =
   let buy_in = 100 * big_blind in
   let num_buy_ins = total_bankroll / buy_in in
