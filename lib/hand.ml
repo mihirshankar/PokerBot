@@ -34,6 +34,19 @@ let hands =
 let get_hand h = h.hand
 let get_strength h = h.strength
 
+let get_hand_ranking = function
+  | 0 -> HighCard
+  | 1 -> OnePair
+  | 2 -> TwoPair
+  | 3 -> ThreeKind
+  | 4 -> Straight
+  | 5 -> Flush
+  | 6 -> FullHouse
+  | 7 -> FourKind
+  | 8 -> StraightFlush
+  | 9 -> RoyalFlush
+  | _ -> failwith "Invalid ranking value"
+
 let rec take n lst =
   if n <= 0 then []
   else

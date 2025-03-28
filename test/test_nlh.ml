@@ -81,11 +81,10 @@ let gameState_tests =
          ( "Creating a new game state should update all record values \
             associated with the new game state"
          >:: fun _ ->
-           let game_state = Nlh.GameState.create "Alice" "Bob" 0.01 10.0 in
-           assert_equal "Alice" game_state.player1;
-           assert_equal "Bob" game_state.player2;
-           assert_equal 10.0 game_state.bankroll_p1;
-           assert_equal 10.0 game_state.bankroll_p2;
+           let game_state = Nlh.GameState.create "Alice" 0.01 10.0 in
+           assert_equal "Alice" game_state.player;
+           assert_equal 10.0 game_state.bankroll_bot;
+           assert_equal 10.0 game_state.bankroll_player;
            assert_equal 0.0 game_state.pot_size );
        ]
 

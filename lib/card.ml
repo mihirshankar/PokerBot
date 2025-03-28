@@ -30,20 +30,20 @@ let rank_to_string = function
   | Seven -> "7"
   | Eight -> "8"
   | Nine -> "9"
-  | Ten -> "10"
-  | Jack -> "Jack"
-  | Queen -> "Queen"
-  | King -> "King"
-  | Ace -> "Ace"
+  | Ten -> "T"
+  | Jack -> "J"
+  | Queen -> "Q"
+  | King -> "K"
+  | Ace -> "A"
 
 let suit_to_string = function
-  | Hearts -> "Hearts"
-  | Diamonds -> "Diamonds"
-  | Clubs -> "Clubs"
-  | Spades -> "Spades"
+  | Hearts -> "♡"
+  | Diamonds -> "♢"
+  | Clubs -> "♧"
+  | Spades -> "♤"
 
 let to_string (r, s) =
-  Printf.sprintf "%s of %s" (rank_to_string r) (suit_to_string s)
+  Printf.sprintf "%s %s" (rank_to_string r) (suit_to_string s)
 
 let rank_value (card : card) =
   match fst card with

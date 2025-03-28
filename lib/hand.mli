@@ -27,6 +27,8 @@ val get_strength : hand -> int list
 (** [get_strength hand_eval] returns the strength list used for comparing hands.
 *)
 
+val get_hand_ranking : int -> handRanking
+
 val take : int -> 'a list -> 'a list
 (** [take n lst] returns the first [n] elements of the list [lst]. Raises an
     exception if [n] is greater than the list length. *)

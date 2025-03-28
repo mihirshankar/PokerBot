@@ -1,7 +1,7 @@
 open GameState
 open Card
 
-let output_decision state (c1, c2) =
+let output_decision state cards =
   match Random.int 2 with
   | 0 -> false
   | 1 -> true
