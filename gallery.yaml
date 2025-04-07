@@ -21,10 +21,15 @@ title: "NLH Heads-Up All-in/Fold Solver"
 # OK if this is a Cornell Github link, but public gallery viewers won't be able to see it.
 git-repo: "https://github.coecis.cornell.edu/sm2939/Functional-Four"
 # Replace the URL with your own demo video.
-demo-video-url: "TBD"
+demo-video-url: "https://youtu.be/UHye5_Ll_7o"
 # Write a short, attention-grabbing description of your project.
 desc: >
   Our project is a simplified poker solver for No-Limit Hold'em Heads-Up All-In or Fold scenarios. 
   Users can input big blind amount, manage a virtual bankroll, and face off one-on-one with a computer opponent.
   Our solver calculates the optimal hand frequencies that should be called. Through our project, users
   enjoy interactive gameplay and get to learn more about EV and key elements of poker strategy!
+
+  Currently, our project supports the infrastructure for playing the game itself. Cards can be dealt and displayed
+  to players, betting can happen, and winners can be calculated. The interface is fully functional, and the rest of
+  the project time will be dedicated to writing a smart algorithm so the solver/bot can train and play better. At the
+  moment, the solver/bot's actions are purely stochastic.
