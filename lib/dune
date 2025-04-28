@@ -1,2 +1,4 @@
 (library
- (name nlh))
+ (name nlh)
+  (instrumentation
+  (backend bisect_ppx)))

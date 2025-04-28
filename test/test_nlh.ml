@@ -31,7 +31,7 @@ let card_tests =
                of_string "Invalid") );
        ]
 
-let hand_tests =
+let hand_checking_tests =
   "Hand testing suite"
   >::: [
          ( "If the highest attainable hand is a royal flush, the royal flush \
@@ -156,6 +156,33 @@ let hand_tests =
          );
        ]
 
+let hand_helper_tests =
+  "Hand helper functions testing suite"
+  >::: [
+         ( "If one hand is a pair and the other is high card, compare_hands \
+            should correctly identify the winner"
+         >:: fun _ ->
+           let h1 = { hand = OnePair; strength = [ 11; 10; 9; 8 ] } in
+           let h2 = { hand = HighCard; strength = [ 14; 13; 12; 9; 7 ] } in
+           assert_equal 1 (compare_hands h1 h2) ~printer:string_of_int );
+         ( "If both hands are equal in ranking and strength, compare_hands \
+            should return 0 for a tie (split pot)"
+         >:: fun _ ->
+           let h1 = { hand = TwoPair; strength = [ 13; 12; 9 ] } in
+           let h2 = { hand = TwoPair; strength = [ 13; 12; 9 ] } in
+           assert_equal 0 (compare_hands h1 h2) ~printer:string_of_int );
+         ( "get_hand_ranking should map hand ranking 7 to FourKind" >:: fun _ ->
+           let expected = FourKind in
+           assert_equal expected (get_hand_ranking 7) );
+         ( "get_hand_ranking should correctly map hand ranking 0 to HighCard"
+         >:: fun _ ->
+           let expected = HighCard in
+           assert_equal expected (get_hand_ranking 0) );
+         ( "get_hand_ranking should fail with an invalid input" >:: fun _ ->
+           assert_raises (Failure "Invalid ranking value") (fun () ->
+               get_hand_ranking 10) );
+       ]
+
 let deck_tests =
   "Deck testing suite"
   >::: [
@@ -189,4 +216,5 @@ let gameState_tests =
 let _ =
   let open OUnit2 in
   run_test_tt_main
-    ("PriorityQueue tests" >::: [ card_tests; deck_tests; hand_tests ])
+    ("PriorityQueue tests"
+    >::: [ card_tests; deck_tests; hand_checking_tests; hand_helper_tests ])
