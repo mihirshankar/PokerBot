@@ -34,12 +34,60 @@ let card_tests =
 let hand_tests =
   "Hand testing suite"
   >::: [
-         ( "If the highest attainable hand is a two-pair, the two-pair hand \
-            checking function should find it"
+         ( "If the highest attainable hand is a royal flush, the royal flush \
+            hand checking function should find it"
          >:: fun _ ->
-           let hole = [ (Ace, Hearts); (Ace, Diamonds) ] in
-           let board = [ (King, Clubs); (King, Spades); (Ten, Hearts) ] in
-           let expected = (2, [ 14; 13; 10 ]) in
+           let hole = [ (Ace, Hearts); (King, Hearts) ] in
+           let board =
+             [
+               (Ten, Hearts);
+               (Jack, Hearts);
+               (Queen, Hearts);
+               (Two, Spades);
+               (Nine, Spades);
+             ]
+           in
+           let expected = (9, [ 14 ]) in
+           assert_equal expected (calculate_hand board hole) ~printer:int_print
+         );
+         ( "If the highest attainable hand is a straight flush, the straight \
+            flush hand checking function should find it"
+         >:: fun _ ->
+           let hole = [ (Ace, Diamonds); (King, Hearts) ] in
+           let board =
+             [
+               (Ten, Hearts);
+               (Jack, Hearts);
+               (Queen, Hearts);
+               (Two, Spades);
+               (Nine, Hearts);
+             ]
+           in
+           let expected = (8, [ 13 ]) in
+           assert_equal expected (calculate_hand board hole) ~printer:int_print
+         );
+         ( "If the highest attainable hand is a four of a kind, the four of a \
+            kind hand checking function should find it"
+         >:: fun _ ->
+           let hole = [ (Ace, Diamonds); (Ace, Hearts) ] in
+           let board =
+             [
+               (Ace, Spades);
+               (Ace, Clubs);
+               (Queen, Hearts);
+               (Two, Spades);
+               (Nine, Hearts);
+             ]
+           in
+           let expected = (7, [ 14; 12 ]) in
+           assert_equal expected (calculate_hand board hole) ~printer:int_print
+         );
+         ( "If the highest attainable hand is a flush,\n\
+           \            the flush hand checking function sohuld find it"
+         >:: fun _ ->
+           let hole = [ (Ace, Hearts); (King, Hearts) ] in
+           let board = [ (Queen, Hearts); (Two, Hearts); (Ten, Hearts) ] in
+           let expected = (5, [ 14; 13; 12; 10; 2 ]) in
            assert_equal expected (calculate_hand board hole) ~printer:int_print
          );
          ( "If the highest attainable hand is a straight, the straight hand \
@@ -50,12 +98,28 @@ let hand_tests =
            let expected = (4, [ 14 ]) in
            assert_equal expected (calculate_hand board hole) ~printer:int_print
          );
-         ( "If the highest attainable hand is a flush,\n\
-           \            the flush hand checking  function sohuld find it"
+         ( "If the highest attainable hand is a two-pair, the two-pair hand \
+            checking function should find it"
          >:: fun _ ->
-           let hole = [ (Ace, Hearts); (King, Hearts) ] in
-           let board = [ (Queen, Hearts); (Two, Hearts); (Ten, Hearts) ] in
-           let expected = (5, [ 14; 13; 12; 10; 2 ]) in
+           let hole = [ (Ace, Hearts); (Ace, Diamonds) ] in
+           let board = [ (King, Clubs); (King, Spades); (Ten, Hearts) ] in
+           let expected = (2, [ 14; 13; 10 ]) in
+           assert_equal expected (calculate_hand board hole) ~printer:int_print
+         );
+         ( "If the highest attainable hand is a one pair, the one pair hand \
+            checking function should find it"
+         >:: fun _ ->
+           let hole = [ (Ace, Hearts); (Ace, Diamonds) ] in
+           let board = [ (King, Clubs); (Queen, Spades); (Nine, Hearts) ] in
+           let expected = (1, [ 14; 13; 12; 9 ]) in
+           assert_equal expected (calculate_hand board hole) ~printer:int_print
+         );
+         ( "If the highest attainable hand is a high card, the high card hand \
+            checking function should find it"
+         >:: fun _ ->
+           let hole = [ (Ace, Diamonds); (Seven, Clubs) ] in
+           let board = [ (Queen, Hearts); (Ten, Spades); (Nine, Diamonds) ] in
+           let expected = (0, [ 14; 12; 10; 9; 7 ]) in
            assert_equal expected (calculate_hand board hole) ~printer:int_print
          );
        ]
@@ -78,8 +142,10 @@ let deck_tests =
 let gameState_tests =
   "Game state testing suite"
   >::: [
-         ( "Creating a new game state should update all record values \
-            associated with the new game state"
+         ( "Creating a new\n\
+           \   game state should update all record values  associated with the \
+            new game\n\
+           \   state"
          >:: fun _ ->
            let game_state = Nlh.GameState.create "Alice" 0.01 10.0 in
            assert_equal "Alice" game_state.player;
@@ -91,5 +157,4 @@ let gameState_tests =
 let _ =
   let open OUnit2 in
   run_test_tt_main
-    ("PriorityQueue tests"
-    >::: [ card_tests; deck_tests; hand_tests; gameState_tests ])
+    ("PriorityQueue tests" >::: [ card_tests; deck_tests; hand_tests ])

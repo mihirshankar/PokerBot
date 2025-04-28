@@ -80,13 +80,12 @@ let compare_hands h1 h2 =
 
 let check_high_card total =
   let sorted_ranks = sort_ranks total in
-  if List.length sorted_ranks >= 5 then Some (List.rev (take 5 sorted_ranks))
-  else None
+  if List.length sorted_ranks >= 5 then Some (take 5 sorted_ranks) else None
 
 let check_one_pair total =
   let sorted_ranks = sort_ranks total in
   match find_pair sorted_ranks with
-  | Some (pair, t) -> Some (pair :: take 3 (List.rev t))
+  | Some (pair, t) -> Some (pair :: take 3 t)
   | None -> None
 
 let check_two_pair total =
@@ -174,27 +173,32 @@ let check_full_house total =
 
 let check_four_kind total =
   let ranks = List.map rank_value total in
-  let sorted_ranks = List.sort Int.compare ranks in
+  let sorted_ranks = List.sort (fun a b -> Int.compare b a) ranks in
   let rec find_four_kind r =
     match r with
-    | [] -> None
     | x :: y :: z :: w :: t when x = y && y = z && z = w -> Some (x, t)
     | _ :: t -> find_four_kind t
+    | [] -> None
   in
   match find_four_kind sorted_ranks with
-  | Some (four_kind, t) -> Some ([ four_kind ] @ take 1 (List.rev t))
+  | Some (four_kind, t) -> Some (four_kind :: take 1 t)
   | None -> None
 
 let check_straight_flush total =
-  let flush = check_flush total in
-  match flush with
-  | Some _ -> check_straight total
+  match check_flush total with
+  | Some flush_ranks ->
+      let flush_cards =
+        List.filter (fun card -> List.mem (rank_value card) flush_ranks) total
+      in
+      check_straight flush_cards
   | None -> None
 
 let check_royal_flush total =
-  let flush = check_flush total in
-  match flush with
-  | Some _ -> check_straight total
+  match check_flush total with
+  | Some ranks ->
+      let broadway = [ 14; 13; 12; 11; 10 ] in
+      if List.for_all (fun v -> List.mem v ranks) broadway then Some [ 14 ]
+      else None
   | None -> None
 
 let calculate_hand board hole =
