@@ -15,8 +15,12 @@ let calc_buy_in total_bankroll big_blind =
   buy_in
 
 let rec continue_loop game =
-  Printf.printf "Would you like to continue the game? Enter(Y/N): ";
+  Printf.printf "\nWould you like to continue the game? Enter(Y/N): ";
   let input = read_line () in
+  if input <> "Y" && input <> "N" then (
+    Printf.printf "Invalid Input. Please enter: Y/N. (Capital Y or N). ";
+    continue_loop game);
+
   let cond =
     match input with
     | "N" -> false
@@ -24,7 +28,10 @@ let rec continue_loop game =
     | _ -> failwith "Not a valid reason."
   in
   if not cond then exit 0
-  else if game.bankroll_player <= 0. || game.bankroll_bot <= 0. then (
+  else if game.bankroll_player <= 0. then (
+    Printf.printf "You have lost the game. Thank you for playing poker.\n";
+    exit 0)
+  else if game.bankroll_bot <= 0. then (
     Printf.printf "A player has lost. Thank you for playing poker.\n";
     exit 0)
   else Unix.sleep 1;
@@ -184,15 +191,21 @@ let rec continue_loop game =
           strength = snd player_hand;
         }
       in
-
+      (*So what is happening is tha the stack becomes 0 which is good. But then
+        there is some money in the bankroll so the code does not fail. However,
+        there is nothing in the stack so the player cannot afford the next round
+        but it continues anyways.*)
       let compare = Nlh.Hand.compare_hands bot_hand player_hand in
       if compare > 0 then begin
         Printf.printf "The Bot won the round\n";
-        let bot_stack = bot_stack +. updated_game.pot_size in
+        let bot_stack =
+          bot_stack +. updated_game.pot_size +. game.bankroll_bot
+        in
         let pre_final = Nlh.GameState.update_pot updated_game 0. in
         let final_state =
           Nlh.GameState.update_player_bankroll
-            (Nlh.GameState.update_player_bankroll pre_final false player_stack)
+            (Nlh.GameState.update_player_bankroll pre_final false
+               (player_stack +. game.bankroll_player))
             true bot_stack
         in
         let final_state = update_player final_state in
@@ -200,11 +213,15 @@ let rec continue_loop game =
       end
       else begin
         Printf.printf "You won the round\n";
-        let player_stack = bot_stack +. updated_game.pot_size in
+        let player_stack =
+          bot_stack +. updated_game.pot_size +. game.bankroll_player
+        in
         let pre_final = Nlh.GameState.update_pot updated_game 0. in
         let final_state =
+          (*WAIT IDK IF FALSE means player or bot*)
           Nlh.GameState.update_player_bankroll
-            (Nlh.GameState.update_player_bankroll pre_final false player_stack)
+            (Nlh.GameState.update_player_bankroll pre_final false
+               (player_stack +. game.bankroll_player))
             true bot_stack
         in
         let final_state = update_player final_state in
@@ -221,30 +238,60 @@ let rec main_loop () =
      In this version you can only go all-in or fold.\n\
     \     \n\
      Bankroll is the total amount of money you have. \n\n\
-     You need to decide your bankroll. Please enter a number from 100 - \
-     100,000: ";
+     You need to decide your bankroll. Please enter a number from 50,000 - \
+     300,000: ";
 
-  let user_bankroll = float_of_string (read_line ()) in
+  let rec decide_bankroll () =
+    try
+      let user_input = float_of_string (read_line ()) in
+      if user_input >= 50000. && user_input <= 300000. then user_input
+      else (
+        Printf.printf
+          "Please enter a bankroll number between 50,000 - 300,000. \n";
+        decide_bankroll ())
+    with Failure _ ->
+      Printf.printf
+        "Value is not a number. (Do not add any commas) Please enter a value \
+         again: ";
+      decide_bankroll ()
+  in
+
+  let user_bankroll = decide_bankroll () in
 
   Printf.printf
     "Your bankroll is: %f. The all-in amount is 100 * big blind. \n\
-    \    Enter an amount to decide the small blind. (This is big blind / 2): "
-    user_bankroll;
+    \    Enter an amount to decide the small blind. \n\
+    \    Between 1 and %f. (This is big blind / 2): "
+    user_bankroll (user_bankroll /. 200.);
 
-  let input = read_line () |> String.lowercase_ascii in
+  let small_blind =
+    let rec decide_small_blind () =
+      try
+        let user_input = float_of_string (read_line ()) in
+        if user_input > 0. && user_input <= user_bankroll /. 2. then user_input
+        else (
+          Printf.printf "Please enter a Small Blind amount between 1  - %f. \n"
+            user_bankroll;
+          decide_small_blind ())
+      with Failure _ ->
+        Printf.printf
+          "Value is not a number. (Do not add any commas) Please enter a value \
+           again: ";
+        decide_small_blind ()
+    in
+    decide_small_blind ()
+  in
 
-  try
-    let small_blind = float_of_string input in
-    Printf.printf "Your small blind bet is: %f. \nThe Big Blind is: %f. "
-      small_blind (small_blind *. 2.0);
+  Printf.printf "Your small blind bet is: %f. \nThe Big Blind is: %f. "
+    small_blind (small_blind *. 2.0);
 
-    let game = create player user_bankroll small_blind in
-    Printf.printf "\n\n\nAlright let's start the game! \n\nShuffling deck!\n\n";
-    Unix.sleep 1;
-    continue_loop game
-  with Failure _ ->
-    Printf.printf "Invalid input. Try again.\n";
-    main_loop ()
+  let game = Nlh.GameState.create player user_bankroll small_blind in
+  Printf.printf
+    "\n\n\nAlright %s! Let's start the game! \n\nShuffling deck!\n\n"
+    game.player;
+
+  Unix.sleep 1;
+  continue_loop game
 
 let () =
   Random.self_init ();
