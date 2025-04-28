@@ -112,7 +112,7 @@ let check_three_kind total =
     | _ :: t -> find_triple t
   in
   match find_triple sorted_ranks with
-  | Some (triple, t) -> Some (triple :: take 2 (List.rev t))
+  | Some (triple, t) -> Some (triple :: take 2 t)
   | None -> None
 
 let check_straight total =
@@ -160,16 +160,19 @@ let check_flush total =
   find_flush
 
 let check_full_house total =
-  let ranks = List.map rank_value total in
-  let sorted_ranks = List.sort Int.compare ranks in
-  let rec find_full_house r =
+  let sorted_ranks = sort_ranks total in
+  let rec find_triple r =
     match r with
+    | x :: y :: z :: t when x = y && y = z -> Some (x, t)
+    | _ :: t -> find_triple t
     | [] -> None
-    | x :: y :: z :: t when x = y && y = z ->
-        Some ([ x; x ] @ take 3 (List.rev t))
-    | _ :: t -> find_full_house t
   in
-  find_full_house sorted_ranks
+  match find_triple sorted_ranks with
+  | Some (triple, remaining) -> (
+      match find_pair remaining with
+      | Some (pair, _) -> Some [ triple; pair ]
+      | None -> None)
+  | None -> None
 
 let check_four_kind total =
   let ranks = List.map rank_value total in

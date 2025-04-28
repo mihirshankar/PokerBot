@@ -82,6 +82,22 @@ let hand_tests =
            let expected = (7, [ 14; 12 ]) in
            assert_equal expected (calculate_hand board hole) ~printer:int_print
          );
+         ( "If the highest attainable hand is a full house, the full house \
+            hand checking function should find it"
+         >:: fun _ ->
+           let hole = [ (King, Hearts); (King, Diamonds) ] in
+           let board =
+             [
+               (King, Spades);
+               (Nine, Clubs);
+               (Nine, Hearts);
+               (Two, Spades);
+               (Four, Diamonds);
+             ]
+           in
+           let expected = (6, [ 13; 9 ]) in
+           assert_equal expected (calculate_hand board hole) ~printer:int_print
+         );
          ( "If the highest attainable hand is a flush,\n\
            \            the flush hand checking function sohuld find it"
          >:: fun _ ->
@@ -96,6 +112,22 @@ let hand_tests =
            let hole = [ (Ace, Hearts); (King, Diamonds) ] in
            let board = [ (Queen, Clubs); (Jack, Spades); (Ten, Hearts) ] in
            let expected = (4, [ 14 ]) in
+           assert_equal expected (calculate_hand board hole) ~printer:int_print
+         );
+         ( "If the highest attainable hand is a three of a kind, the three of \
+            a kind hand checking function should find it"
+         >:: fun _ ->
+           let hole = [ (Queen, Hearts); (Nine, Diamonds) ] in
+           let board =
+             [
+               (Queen, Spades);
+               (Ten, Clubs);
+               (Queen, Diamonds);
+               (Five, Spades);
+               (Two, Clubs);
+             ]
+           in
+           let expected = (3, [ 12; 10; 9 ]) in
            assert_equal expected (calculate_hand board hole) ~printer:int_print
          );
          ( "If the highest attainable hand is a two-pair, the two-pair hand \
