@@ -29,6 +29,52 @@ let card_tests =
              ~printer:Nlh.Card.to_string;
            assert_raises (Invalid_argument "Invalid card format") (fun () ->
                of_string "Invalid") );
+         ( "to_string should correctly format all rank-suit combinations"
+         >:: fun _ ->
+           assert_equal "A ♤" (to_string (Ace, Spades));
+           assert_equal "2 ♡" (to_string (Two, Hearts));
+           assert_equal "J ♢" (to_string (Jack, Diamonds));
+           assert_equal "Q ♧" (to_string (Queen, Clubs)) );
+         ( "get_rank should extract the correct rank from a card" >:: fun _ ->
+           assert_equal King (get_rank (King, Spades));
+           assert_equal Four (get_rank (Four, Clubs)) );
+         ( "get_suit should extract the correct suit from a card" >:: fun _ ->
+           assert_equal Spades (get_suit (Ten, Spades));
+           assert_equal Diamonds (get_suit (Three, Diamonds)) );
+         ( "compare should correctly identify stronger card" >:: fun _ ->
+           assert (compare (Ace, Hearts) (Ten, Spades) > 0);
+           assert (compare (Three, Hearts) (King, Spades) < 0);
+           assert_equal 0 (compare (Nine, Clubs) (Nine, Diamonds)) );
+         ( "string_to_rank should parse all valid rank strings" >:: fun _ ->
+           assert_equal Two (string_to_rank "2");
+           assert_equal Ten (string_to_rank "10");
+           assert_equal Jack (string_to_rank "Jack");
+           assert_equal Queen (string_to_rank "Queen") );
+         ( "string_to_suit should parse all valid suit strings" >:: fun _ ->
+           assert_equal Hearts (string_to_suit "Hearts");
+           assert_equal Diamonds (string_to_suit "Diamonds");
+           assert_equal Clubs (string_to_suit "Clubs");
+           assert_equal Spades (string_to_suit "Spades") );
+         ( "string_to_rank should raise exception on bad input" >:: fun _ ->
+           assert_raises (Invalid_argument "Invalid argument for rank")
+             (fun () -> string_to_rank "Prince") );
+         ( "string_to_suit should raise exception on bad input" >:: fun _ ->
+           assert_raises (Invalid_argument "Invalid argument for suit")
+             (fun () -> string_to_suit "Stars") );
+         ( "of_string should parse valid card strings" >:: fun _ ->
+           assert_equal (Queen, Spades) (of_string "Queen of Spades");
+           assert_equal (Two, Hearts) (of_string "2 of Hearts") );
+         ( "of_string should reject malformed card strings" >:: fun _ ->
+           assert_raises (Invalid_argument "Invalid card format") (fun () ->
+               of_string "Ace Spades");
+           assert_raises (Invalid_argument "Invalid card format") (fun () ->
+               of_string "foo bar baz") );
+         ( "rank_value should match expected numerical value for each rank"
+         >:: fun _ ->
+           assert_equal 2 (rank_value (Two, Hearts));
+           assert_equal 10 (rank_value (Ten, Clubs));
+           assert_equal 12 (rank_value (Queen, Spades));
+           assert_equal 14 (rank_value (Ace, Diamonds)) );
        ]
 
 let hand_checking_tests =
@@ -201,20 +247,76 @@ let deck_tests =
 let gameState_tests =
   "Game state testing suite"
   >::: [
-         ( "Creating a new\n\
-           \   game state should update all record values  associated with the \
-            new game\n\
-           \   state"
+         ( "Creating a new game state should correctly initialize fields"
          >:: fun _ ->
-           let game_state = Nlh.GameState.create "Alice" 0.01 10.0 in
-           assert_equal "Alice" game_state.player;
-           assert_equal 10.0 game_state.bankroll_bot;
-           assert_equal 10.0 game_state.bankroll_player;
-           assert_equal 0.0 game_state.pot_size );
+           let gs = Nlh.GameState.create "Alice" 100.0 1.0 in
+           assert_equal "Alice" gs.player;
+           assert_equal 100.0 gs.bankroll_player;
+           assert_equal 100.0 gs.bankroll_bot;
+           assert_equal 0.0 gs.pot_size;
+           assert_equal 1.0 gs.small_blind_amount;
+           assert_equal 2.0 gs.big_blind_amount;
+           assert_equal true gs.player_first );
+         ( "update_player should toggle player_first field" >:: fun _ ->
+           let gs = Nlh.GameState.create "Bob" 50.0 0.5 in
+           let gs_updated = Nlh.GameState.update_player gs in
+           assert_equal false gs_updated.player_first;
+           let gs_updated_again = Nlh.GameState.update_player gs_updated in
+           assert_equal true gs_updated_again.player_first );
+         ( "update_pot should update pot size with positive value" >:: fun _ ->
+           let gs = Nlh.GameState.create "Carol" 25.0 1.0 in
+           let updated_gs = Nlh.GameState.update_pot gs 10.5 in
+           assert_equal 10.5 updated_gs.pot_size );
+         ( "update_pot should update pot size to zero" >:: fun _ ->
+           let gs = Nlh.GameState.create "David" 25.0 1.0 in
+           let updated_gs = Nlh.GameState.update_pot gs 0.0 in
+           assert_equal 0.0 updated_gs.pot_size );
+         ( "update_pot should accept negative values (even if unrealistic)"
+         >:: fun _ ->
+           let gs = Nlh.GameState.create "Eve" 25.0 1.0 in
+           let updated_gs = Nlh.GameState.update_pot gs (-5.0) in
+           assert_equal (-5.0) updated_gs.pot_size );
+         ( "update_player_bankroll should add to player bankroll when \
+            bot_cond=false"
+         >:: fun _ ->
+           let gs = Nlh.GameState.create "Frank" 30.0 1.0 in
+           let updated_gs = Nlh.GameState.update_player_bankroll gs false 5.0 in
+           assert_equal 35.0 updated_gs.bankroll_player;
+           assert_equal 30.0 updated_gs.bankroll_bot );
+         ( "update_player_bankroll should add to bot bankroll when bot_cond=true"
+         >:: fun _ ->
+           let gs = Nlh.GameState.create "Grace" 40.0 2.0 in
+           let updated_gs = Nlh.GameState.update_player_bankroll gs true 10.0 in
+           assert_equal 50.0 updated_gs.bankroll_bot;
+           assert_equal 40.0 updated_gs.bankroll_player );
+         ( "update_player_bankroll should handle negative additions" >:: fun _ ->
+           let gs = Nlh.GameState.create "Hank" 100.0 5.0 in
+           let updated_gs =
+             Nlh.GameState.update_player_bankroll gs false (-20.0)
+           in
+           assert_equal 80.0 updated_gs.bankroll_player );
+         ( "Ensure that update_pot does not change bankroll or player_first"
+         >:: fun _ ->
+           let gs = Nlh.GameState.create "Ivy" 60.0 2.0 in
+           let updated_gs = Nlh.GameState.update_pot gs 15.0 in
+           assert_equal 60.0 updated_gs.bankroll_bot;
+           assert_equal 60.0 updated_gs.bankroll_player;
+           assert_equal true updated_gs.player_first );
+         ( "Ensure that update_player_bankroll does not change pot size"
+         >:: fun _ ->
+           let gs = Nlh.GameState.create "Jake" 75.0 1.5 in
+           let updated_gs = Nlh.GameState.update_player_bankroll gs true 25.0 in
+           assert_equal 0.0 updated_gs.pot_size );
        ]
 
 let _ =
   let open OUnit2 in
   run_test_tt_main
     ("PriorityQueue tests"
-    >::: [ card_tests; deck_tests; hand_checking_tests; hand_helper_tests ])
+    >::: [
+           card_tests;
+           deck_tests;
+           hand_checking_tests;
+           hand_helper_tests;
+           gameState_tests;
+         ])
