@@ -23,6 +23,40 @@ let box_top = "+" ^ String.make 58 '-' ^ "+"
 let box_bottom = "+" ^ String.make 58 '-' ^ "+"
 let card_top = "+----+"
 
+let card_box = [|
+  "┌─────┐";
+  "│     │";
+  "│     │";
+  "└─────┘"
+|]
+
+let clear_screen () = 
+  Printf.printf "\027[2J";  (* Clear screen *)
+  Printf.printf "\027[H";   (* Move cursor to top-left *)
+  flush stdout
+
+let print_at_position x y str =
+  Printf.printf "\027[%d;%dH%s" y x str;
+  flush stdout
+
+let deal_single_card x y =
+  Array.iteri (fun i line ->
+    print_at_position x (y + i) line;
+  ) card_box;
+  Unix.sleepf 0.2
+
+let deal_multiple_cards num_cards =
+  clear_screen ();
+  Printf.printf "%s%sDealing cards...%s\n" bold cyan reset;
+  
+  (* Deal cards one by one *)
+  for i = 0 to num_cards - 1 do
+    deal_single_card (5 + (i * 10)) 5;
+  done;
+  
+  Unix.sleepf 0.3;
+  clear_screen ();  (* Clear the animation *)
+  Printf.printf "\n"  (* Add a newline for spacing *)
 let calc_buy_in total_bankroll big_blind =
   let buy_in = 100 * big_blind in
   let num_buy_ins = total_bankroll / buy_in in
@@ -71,6 +105,7 @@ let rec continue_loop game =
       (game.small_blind_amount +. game.big_blind_amount)
   in
   let deck = Nlh.Deck.shuffle (Nlh.Deck.create ()) in
+  deal_multiple_cards 2;  
   let update1 = Nlh.Deck.draw deck 2 in
   let update2 = Nlh.Deck.draw (snd update1) 2 in
   let player_cards = fst update1 in
@@ -188,6 +223,7 @@ let rec continue_loop game =
       Unix.sleep 1;
 
       let board_cards = Nlh.Deck.draw deck 5 in
+      deal_multiple_cards 5;
       let string_list =
         List.map (fun x -> Nlh.Card.to_string x) (fst board_cards)
       in
