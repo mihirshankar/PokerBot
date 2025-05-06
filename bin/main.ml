@@ -31,8 +31,8 @@ let card_box = [|
 |]
 
 let clear_screen () = 
-  Printf.printf "\027[2J";  (* Clear screen *)
-  Printf.printf "\027[H";   (* Move cursor to top-left *)
+  Printf.printf "\027[2J"; 
+  Printf.printf "\027[H";
   flush stdout
 
 let print_at_position x y str =
@@ -43,20 +43,19 @@ let deal_single_card x y =
   Array.iteri (fun i line ->
     print_at_position x (y + i) line;
   ) card_box;
-  Unix.sleepf 0.2
+  Unix.sleepf 0.5
 
 let deal_multiple_cards num_cards =
   clear_screen ();
   Printf.printf "%s%sDealing cards...%s\n" bold cyan reset;
   
-  (* Deal cards one by one *)
   for i = 0 to num_cards - 1 do
     deal_single_card (5 + (i * 10)) 5;
   done;
   
-  Unix.sleepf 0.3;
-  clear_screen ();  (* Clear the animation *)
-  Printf.printf "\n"  (* Add a newline for spacing *)
+  Unix.sleepf 0.5;
+  clear_screen ();  
+  Printf.printf "\n"  
 let calc_buy_in total_bankroll big_blind =
   let buy_in = 100 * big_blind in
   let num_buy_ins = total_bankroll / buy_in in
@@ -77,7 +76,9 @@ let rec continue_loop game =
     | "Y" -> true
     | _ -> failwith "Not a valid reason."
   in
-  if not cond then exit 0
+  if not cond then (
+    Printf.printf "%s%sThank you for playing poker.%s\n" bold red reset;
+  )
   else if game.bankroll_player <= 0. then (
     Printf.printf "%s%sYou have lost the game. Thank you for playing poker.%s\n" bold red reset;
     exit 0)
