@@ -45,19 +45,47 @@ let card_tests =
            assert (compare (Ace, Hearts) (Ten, Spades) > 0);
            assert (compare (Three, Hearts) (King, Spades) < 0);
            assert_equal 0 (compare (Nine, Clubs) (Nine, Diamonds)) );
-         ( "string_to_rank should parse all valid rank strings" >:: fun _ ->
+         ( "rank_to_string should correctly convert each rank to its symbol"
+         >:: fun _ ->
+           assert_equal "2" (rank_to_string Two);
+           assert_equal "3" (rank_to_string Three);
+           assert_equal "4" (rank_to_string Four);
+           assert_equal "5" (rank_to_string Five);
+           assert_equal "6" (rank_to_string Six);
+           assert_equal "7" (rank_to_string Seven);
+           assert_equal "8" (rank_to_string Eight);
+           assert_equal "9" (rank_to_string Nine);
+           assert_equal "T" (rank_to_string Ten);
+           assert_equal "J" (rank_to_string Jack);
+           assert_equal "Q" (rank_to_string Queen);
+           assert_equal "K" (rank_to_string King);
+           assert_equal "A" (rank_to_string Ace) );
+         ( "string_to_rank should correctly parse valid rank strings"
+         >:: fun _ ->
            assert_equal Two (string_to_rank "2");
+           assert_equal Three (string_to_rank "3");
+           assert_equal Four (string_to_rank "4");
+           assert_equal Five (string_to_rank "5");
+           assert_equal Six (string_to_rank "6");
+           assert_equal Seven (string_to_rank "7");
+           assert_equal Eight (string_to_rank "8");
+           assert_equal Nine (string_to_rank "9");
            assert_equal Ten (string_to_rank "10");
            assert_equal Jack (string_to_rank "Jack");
-           assert_equal Queen (string_to_rank "Queen") );
+           assert_equal Queen (string_to_rank "Queen");
+           assert_equal King (string_to_rank "King");
+           assert_equal Ace (string_to_rank "Ace") );
          ( "string_to_suit should parse all valid suit strings" >:: fun _ ->
            assert_equal Hearts (string_to_suit "Hearts");
            assert_equal Diamonds (string_to_suit "Diamonds");
            assert_equal Clubs (string_to_suit "Clubs");
            assert_equal Spades (string_to_suit "Spades") );
-         ( "string_to_rank should raise exception on bad input" >:: fun _ ->
+         ( "string_to_rank should raise exception for invalid strings"
+         >:: fun _ ->
            assert_raises (Invalid_argument "Invalid argument for rank")
-             (fun () -> string_to_rank "Prince") );
+             (fun () -> string_to_rank "A");
+           assert_raises (Invalid_argument "Invalid argument for rank")
+             (fun () -> string_to_rank "jack") );
          ( "string_to_suit should raise exception on bad input" >:: fun _ ->
            assert_raises (Invalid_argument "Invalid argument for suit")
              (fun () -> string_to_suit "Stars") );
@@ -72,6 +100,8 @@ let card_tests =
          ( "rank_value should match expected numerical value for each rank"
          >:: fun _ ->
            assert_equal 2 (rank_value (Two, Hearts));
+           assert_equal 6 (rank_value (Six, Diamonds));
+           assert_equal 8 (rank_value (Eight, Clubs));
            assert_equal 10 (rank_value (Ten, Clubs));
            assert_equal 12 (rank_value (Queen, Spades));
            assert_equal 14 (rank_value (Ace, Diamonds)) );
@@ -200,11 +230,34 @@ let hand_checking_tests =
            let expected = (0, [ 14; 12; 10; 9; 7 ]) in
            assert_equal expected (calculate_hand board hole) ~printer:int_print
          );
+         ( "If no valid hand exists, calculate_hand should fail" >:: fun _ ->
+           assert_raises (Failure "No valid hand") (fun () ->
+               calculate_hand [] []) );
        ]
 
 let hand_helper_tests =
   "Hand helper functions testing suite"
   >::: [
+         ( "get_hand should return the hand ranking from a hand record"
+         >:: fun _ ->
+           let h = { hand = Flush; strength = [ 14; 12; 10; 5; 2 ] } in
+           assert_equal Flush (get_hand h) );
+         ( "get_strength should return the strength list from a hand record"
+         >:: fun _ ->
+           let h = { hand = Straight; strength = [ 13 ] } in
+           assert_equal [ 13 ] (get_strength h) );
+         ( "get_hand_ranking returns correct variant for all valid rankings"
+         >:: fun _ ->
+           assert_equal HighCard (get_hand_ranking 0);
+           assert_equal OnePair (get_hand_ranking 1);
+           assert_equal TwoPair (get_hand_ranking 2);
+           assert_equal ThreeKind (get_hand_ranking 3);
+           assert_equal Straight (get_hand_ranking 4);
+           assert_equal Flush (get_hand_ranking 5);
+           assert_equal FullHouse (get_hand_ranking 6);
+           assert_equal FourKind (get_hand_ranking 7);
+           assert_equal StraightFlush (get_hand_ranking 8);
+           assert_equal RoyalFlush (get_hand_ranking 9) );
          ( "If one hand is a pair and the other is high card, compare_hands \
             should correctly identify the winner"
          >:: fun _ ->
@@ -217,16 +270,36 @@ let hand_helper_tests =
            let h1 = { hand = TwoPair; strength = [ 13; 12; 9 ] } in
            let h2 = { hand = TwoPair; strength = [ 13; 12; 9 ] } in
            assert_equal 0 (compare_hands h1 h2) ~printer:string_of_int );
-         ( "get_hand_ranking should map hand ranking 7 to FourKind" >:: fun _ ->
-           let expected = FourKind in
-           assert_equal expected (get_hand_ranking 7) );
-         ( "get_hand_ranking should correctly map hand ranking 0 to HighCard"
+         ( "compare_hands should return -1 when first hand is lower" >:: fun _ ->
+           let h1 = { hand = OnePair; strength = [ 10 ] } in
+           let h2 = { hand = TwoPair; strength = [ 3; 2 ] } in
+           assert_equal (-1) (compare_hands h1 h2) );
+         ( "compare_hands should return -1 in strength when h1 < h2 at second \
+            value"
          >:: fun _ ->
-           let expected = HighCard in
-           assert_equal expected (get_hand_ranking 0) );
-         ( "get_hand_ranking should fail with an invalid input" >:: fun _ ->
+           let h1 = { hand = OnePair; strength = [ 10; 8; 5 ] } in
+           let h2 = { hand = OnePair; strength = [ 10; 9; 5 ] } in
+           assert_equal (-1) (compare_hands h1 h2) );
+         ( "compare_hands should return 1 when first hand is higher" >:: fun _ ->
+           let h1 = { hand = Straight; strength = [ 9 ] } in
+           let h2 = { hand = Flush; strength = [ 6; 5; 4; 3; 2 ] } in
+           assert_equal 1 (compare_hands h2 h1) );
+         ( "compare_hands should handle strength tie cases recursively"
+         >:: fun _ ->
+           let h1 = { hand = OnePair; strength = [ 10; 8; 5 ] } in
+           let h2 = { hand = OnePair; strength = [ 10; 7; 6 ] } in
+           assert_equal 1 (compare_hands h1 h2) );
+         ( "compare_hands should fail if strength lists are mismatched"
+         >:: fun _ ->
+           let h1 = { hand = HighCard; strength = [ 10; 9; 8 ] } in
+           let h2 = { hand = HighCard; strength = [ 10; 9 ] } in
+           assert_raises (Failure "Lists in incorrect format") (fun () ->
+               compare_hands h1 h2) );
+         ( "get_hand_ranking should raise on invalid input" >:: fun _ ->
            assert_raises (Failure "Invalid ranking value") (fun () ->
                get_hand_ranking 10) );
+         ( "take should return empty list when input list is empty" >:: fun _ ->
+           assert_equal [] (take 3 []) );
        ]
 
 let deck_tests =
@@ -242,6 +315,47 @@ let deck_tests =
            let hand, remaining_deck = draw deck 5 in
            assert_equal 5 (List.length hand);
            assert_equal 47 (card_count remaining_deck) );
+         ( "Shuffling a deck should not change the number of cards" >:: fun _ ->
+           let deck = Nlh.Deck.create () in
+           let shuffled = Nlh.Deck.shuffle deck in
+           assert_equal 52 (List.length shuffled) );
+         ( "Shuffling a deck should result in a permutation of original deck"
+         >:: fun _ ->
+           let original = Nlh.Deck.create () in
+           let shuffled = Nlh.Deck.shuffle original in
+           List.iter
+             (fun card ->
+               assert_bool "Card missing after shuffle" (List.mem card shuffled))
+             original;
+           assert_equal 52 (List.length shuffled);
+           assert_equal 52 (List.length original) );
+         ( "Drawing more cards than in the deck returns as many as possible"
+         >:: fun _ ->
+           let deck = Nlh.Deck.create () in
+           let drawn, remaining = Nlh.Deck.draw deck 60 in
+           assert_equal 52 (List.length drawn);
+           assert_equal 0 (List.length remaining) );
+         ( "Drawing 0 cards should return empty list and original deck"
+         >:: fun _ ->
+           let deck = Nlh.Deck.create () in
+           let drawn, remaining = Nlh.Deck.draw deck 0 in
+           assert_equal [] drawn;
+           assert_equal deck remaining );
+         ( "Drawing all cards should leave an empty deck" >:: fun _ ->
+           let deck = Nlh.Deck.create () in
+           let _, remaining = Nlh.Deck.draw deck 52 in
+           assert_equal true (Nlh.Deck.is_empty remaining) );
+         ( "is_empty should return true only for an empty deck" >:: fun _ ->
+           let empty_deck = [] in
+           let full_deck = Nlh.Deck.create () in
+           assert_bool "Empty deck should return true"
+             (Nlh.Deck.is_empty empty_deck);
+           assert_bool "Full deck should return false"
+             (not (Nlh.Deck.is_empty full_deck)) );
+         ( "card_count should return correct number after drawing" >:: fun _ ->
+           let deck = Nlh.Deck.create () in
+           let _, remaining = Nlh.Deck.draw deck 13 in
+           assert_equal 39 (Nlh.Deck.card_count remaining) );
        ]
 
 let gameState_tests =
