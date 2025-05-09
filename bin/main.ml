@@ -30,6 +30,10 @@ let card_box = [|
   "└─────┘"
 |]
 
+(* Function to display equity and hand information when both players go all-in *)
+let display_equity player_cards bot_cards board_cards =
+  Printf.printf "FILL IN WITH EQUITY" 
+
 let clear_screen () = 
   Printf.printf "\027[2J"; 
   Printf.printf "\027[H";
@@ -80,7 +84,7 @@ let rec continue_loop game =
     Printf.printf "%s%sThank you for playing poker.%s\n" bold red reset;
   )
   else if game.bankroll_player <= 0. then (
-    Printf.printf "%s%sYou have lost the game. Thank you for playing poker.%s\n" bold red reset;
+    Printf.printf "%s%sYou have lost the game. Thank you for playing poker.\n" bold red ;
     exit 0)
   else if game.bankroll_bot <= 0. then (
     Printf.printf "%s%sA player has lost. Thank you for playing poker.%s\n" bold red reset;
@@ -148,7 +152,7 @@ let rec continue_loop game =
              player_stack)
           true bot_stack
       in
-      let final_state = update_player final_state in
+      let final_state = Nlh.GameState.update_player final_state in
       continue_loop final_state
     else
       let player_stack = player_stack +. updated_game.pot_size in
@@ -159,7 +163,7 @@ let rec continue_loop game =
              player_stack)
           true bot_stack
       in
-      let final_state = update_player final_state in
+      let final_state = Nlh.GameState.update_player final_state in
       continue_loop final_state
   else
     let updated_game =
@@ -190,7 +194,7 @@ let rec continue_loop game =
                player_stack)
             true bot_stack
         in
-        let final_state = update_player final_state in
+        let final_state = Nlh.GameState.update_player final_state in
         continue_loop final_state
       else
         let bot_stack = bot_stack +. updated_game.pot_size in
@@ -201,7 +205,7 @@ let rec continue_loop game =
                player_stack)
             true bot_stack
         in
-        let final_state = update_player final_state in
+        let final_state = Nlh.GameState.update_player final_state in
         continue_loop final_state
     else
       let updated_game =
@@ -212,26 +216,25 @@ let rec continue_loop game =
       let bot_stack = 0. in
 
       Printf.printf
-        "\n%s%s%s\n%sBoth players have gone all-in. We will now show the next bot cards:%s\n%sPot size: %.2f%s\n%s%s\n"
+        "\n%s%s%s\n%sBoth players have gone all-in. We will now reveal all cards:%s\n%sPot size: %.2f%s\n%s%s\n"
         bold box_top reset
         bold reset
         green updated_game.pot_size reset
         box_bottom reset;
 
-      let string_list = List.map (fun x -> Nlh.Card.to_string x) bot_cards in
-      let joined = String.concat " | " string_list in
-      Printf.printf "%s%sBot cards:%s %s%s%s%s\n" bold magenta reset bg_black white joined reset;
       Unix.sleep 1;
 
       let board_cards = Nlh.Deck.draw deck 5 in
       deal_multiple_cards 5;
-      let string_list =
-        List.map (fun x -> Nlh.Card.to_string x) (fst board_cards)
-      in
+      let board = fst board_cards in
+      let string_list = List.map (fun x -> Nlh.Card.to_string x) board in
       let joined = String.concat " | " string_list in
       Printf.printf "\n%s%sTable cards:%s %s%s%s%s\n" bold cyan reset bg_blue white joined reset;
+      
+      (* Display equity information using our new function *)
+      display_equity player_cards bot_cards board;
 
-      let bot_hand = Nlh.Hand.calculate_hand (fst board_cards) bot_cards in
+      let bot_hand = Nlh.Hand.calculate_hand board bot_cards in
       let bot_hand =
         {
           hand = Nlh.Hand.get_hand_ranking (fst bot_hand);
@@ -239,9 +242,7 @@ let rec continue_loop game =
         }
       in
 
-      let player_hand =
-        Nlh.Hand.calculate_hand (fst board_cards) player_cards
-      in
+      let player_hand = Nlh.Hand.calculate_hand board player_cards in
       let player_hand =
         {
           hand = Nlh.Hand.get_hand_ranking (fst player_hand);
@@ -251,7 +252,11 @@ let rec continue_loop game =
 
       let compare = Nlh.Hand.compare_hands bot_hand player_hand in
       if compare > 0 then begin
-        Printf.printf "%s%s%sThe Bot won the round!%s\n" bold bg_red white reset;
+        let player_string = List.map (fun x -> Nlh.Card.to_string x) player_cards |> String.concat " | " in
+  Printf.printf "\n%s%sYour cards:%s %s%s%s%s\n" bold cyan reset bg_black white player_string reset;
+  let bot_string = List.map (fun x -> Nlh.Card.to_string x) bot_cards |> String.concat " | " in
+  Printf.printf "%s%sBot cards:%s %s%s%s%s\n" bold magenta reset bg_black white bot_string reset;
+        Printf.printf "%s%s%sThe Bot won the round%s!\n" bold bg_red white reset;
         let bot_stack =
           bot_stack +. updated_game.pot_size +. game.bankroll_bot
         in
@@ -262,11 +267,16 @@ let rec continue_loop game =
                (player_stack +. game.bankroll_player))
             true bot_stack
         in
-        let final_state = update_player final_state in
+        let final_state = Nlh.GameState.update_player final_state in
         continue_loop final_state
       end
       else begin
-        Printf.printf "%s%s%sYou won the round!%s\n" bold bg_green white reset;
+
+        let player_string = List.map (fun x -> Nlh.Card.to_string x) player_cards |> String.concat " | " in
+        Printf.printf "\n%s%sYour cards:%s %s%s%s%s\n" bold cyan reset bg_black white player_string reset;
+        let bot_string = List.map (fun x -> Nlh.Card.to_string x) bot_cards |> String.concat " | " in
+        Printf.printf "%s%sBot cards:%s %s%s%s%s\n" bold magenta reset bg_black white bot_string reset;
+        Printf.printf "%s%s%sYou won the round%s!\n" bold bg_green white reset;
         let player_stack =
           bot_stack +. updated_game.pot_size +. game.bankroll_player
         in
@@ -277,7 +287,7 @@ let rec continue_loop game =
                (player_stack +. game.bankroll_player))
             true bot_stack
         in
-        let final_state = update_player final_state in
+        let final_state = Nlh.GameState.update_player final_state in
         continue_loop final_state
       end
 
