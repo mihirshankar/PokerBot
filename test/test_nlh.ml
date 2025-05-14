@@ -10,6 +10,9 @@ let int_print (index, strength) =
   let strength_str = String.concat "; " (List.map string_of_int strength) in
   Printf.sprintf "(%d, [%s])" index strength_str
 
+(** [list_print lst] prints out the values of an int list*)
+let int_list_print lst = String.concat ";" (List.map string_of_int lst)
+
 let card_tests =
   "Card testing suite"
   >::: [
@@ -239,23 +242,33 @@ let hand_helper_tests =
          ( "get_hand should return the hand ranking from a hand record"
          >:: fun _ ->
            let h = { hand = Flush; strength = [ 14; 12; 10; 5; 2 ] } in
-           assert_equal Flush (get_hand h) );
+           assert_equal Flush (get_hand h) ~printer:string_of_hand_ranking );
          ( "get_strength should return the strength list from a hand record"
          >:: fun _ ->
            let h = { hand = Straight; strength = [ 13 ] } in
-           assert_equal [ 13 ] (get_strength h) );
+           assert_equal [ 13 ] (get_strength h) ~printer:int_list_print );
          ( "get_hand_ranking returns correct variant for all valid rankings"
          >:: fun _ ->
-           assert_equal HighCard (get_hand_ranking 0);
-           assert_equal OnePair (get_hand_ranking 1);
-           assert_equal TwoPair (get_hand_ranking 2);
-           assert_equal ThreeKind (get_hand_ranking 3);
-           assert_equal Straight (get_hand_ranking 4);
-           assert_equal Flush (get_hand_ranking 5);
-           assert_equal FullHouse (get_hand_ranking 6);
-           assert_equal FourKind (get_hand_ranking 7);
-           assert_equal StraightFlush (get_hand_ranking 8);
-           assert_equal RoyalFlush (get_hand_ranking 9) );
+           assert_equal HighCard (get_hand_ranking 0)
+             ~printer:string_of_hand_ranking;
+           assert_equal OnePair (get_hand_ranking 1)
+             ~printer:string_of_hand_ranking;
+           assert_equal TwoPair (get_hand_ranking 2)
+             ~printer:string_of_hand_ranking;
+           assert_equal ThreeKind (get_hand_ranking 3)
+             ~printer:string_of_hand_ranking;
+           assert_equal Straight (get_hand_ranking 4)
+             ~printer:string_of_hand_ranking;
+           assert_equal Flush (get_hand_ranking 5)
+             ~printer:string_of_hand_ranking;
+           assert_equal FullHouse (get_hand_ranking 6)
+             ~printer:string_of_hand_ranking;
+           assert_equal FourKind (get_hand_ranking 7)
+             ~printer:string_of_hand_ranking;
+           assert_equal StraightFlush (get_hand_ranking 8)
+             ~printer:string_of_hand_ranking;
+           assert_equal RoyalFlush (get_hand_ranking 9)
+             ~printer:string_of_hand_ranking );
          ( "compare_hands should correctly identify the winner if one hand is \
             a pair and the other is high card, "
          >:: fun _ ->
@@ -271,22 +284,22 @@ let hand_helper_tests =
          ( "compare_hands should return -1 when first hand is lower" >:: fun _ ->
            let h1 = { hand = OnePair; strength = [ 10 ] } in
            let h2 = { hand = TwoPair; strength = [ 3; 2 ] } in
-           assert_equal (-1) (compare_hands h1 h2) );
+           assert_equal (-1) (compare_hands h1 h2) ~printer:string_of_int );
          ( "compare_hands should return -1 in strength when h1 < h2 at second \
             value"
          >:: fun _ ->
            let h1 = { hand = OnePair; strength = [ 10; 8; 5 ] } in
            let h2 = { hand = OnePair; strength = [ 10; 9; 5 ] } in
-           assert_equal (-1) (compare_hands h1 h2) );
+           assert_equal (-1) (compare_hands h1 h2) ~printer:string_of_int );
          ( "compare_hands should return 1 when first hand is higher" >:: fun _ ->
            let h1 = { hand = Straight; strength = [ 9 ] } in
            let h2 = { hand = Flush; strength = [ 6; 5; 4; 3; 2 ] } in
-           assert_equal 1 (compare_hands h2 h1) );
+           assert_equal 1 (compare_hands h2 h1) ~printer:string_of_int );
          ( "compare_hands should handle strength tie cases recursively"
          >:: fun _ ->
            let h1 = { hand = OnePair; strength = [ 10; 8; 5 ] } in
            let h2 = { hand = OnePair; strength = [ 10; 7; 6 ] } in
-           assert_equal 1 (compare_hands h1 h2) );
+           assert_equal 1 (compare_hands h1 h2) ~printer:string_of_int );
          ( "compare_hands should fail if strength lists are mismatched"
          >:: fun _ ->
            let h1 = { hand = HighCard; strength = [ 10; 9; 8 ] } in
@@ -297,7 +310,7 @@ let hand_helper_tests =
            assert_raises (Failure "Invalid ranking value") (fun () ->
                get_hand_ranking 10) );
          ( "take should return empty list when input list is empty" >:: fun _ ->
-           assert_equal [] (take 3 []) );
+           assert_equal [] (take 3 []) ~printer:int_list_print );
        ]
 
 let deck_tests =

@@ -15,10 +15,6 @@ type hand = {
   strength : int list;
 }
 
-val hands : string list
-(** [hands] is a list of hand names in descending order of poker hand rankings.
-*)
-
 val get_hand : hand -> handRanking
 (** [get_hand hand_eval] returns the type of poker hand from the hand
     evaluation. *)
@@ -28,6 +24,11 @@ val get_strength : hand -> int list
 *)
 
 val get_hand_ranking : int -> handRanking
+(** [get_hand_ranking] returns the corresponding hand ranking for an integer
+    value, mapping 0-9 to ranks High Card through Royal Flush. *)
+
+val string_of_hand_ranking : handRanking -> string
+(** [string_of_hand_ranking] converts a hand ranking into a string. *)
 
 val take : int -> 'a list -> 'a list
 (** [take n lst] returns the first [n] elements of the list [lst]. Raises an
