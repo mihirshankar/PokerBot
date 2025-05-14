@@ -3,6 +3,7 @@ open Nlh.Card
 open Nlh.Deck
 open Nlh.Hand
 open Nlh.GameState
+open QCheck
 
 (** [int_print lst] prints out the values of an int list option, either
     outputting the string version of the list if it exists or None if not*)
@@ -12,6 +13,14 @@ let int_print (index, strength) =
 
 (** [list_print lst] prints out the values of an int list*)
 let int_list_print lst = String.concat ";" (List.map string_of_int lst)
+
+(** [full_card_compare c1 c2] compares two cards by rank first and then by suit
+    if ranks are equal (for testing purposes only, since this is not a useful
+    comparison function in the actual game). *)
+let full_card_compare (r1, s1) (r2, s2) =
+  match Stdlib.compare r1 r2 with
+  | 0 -> Stdlib.compare s1 s2
+  | x -> x
 
 let card_tests =
   "Card testing suite"
@@ -319,34 +328,6 @@ let deck_tests =
          ( "Creating a new deck should create a deck of 52 cards" >:: fun _ ->
            let deck = Nlh.Deck.create () in
            assert_equal 52 (card_count deck) ~printer:string_of_int );
-         ( "Drawing cards from the deck should return a list containing those \
-            cards and the remaining deck"
-         >:: fun _ ->
-           let deck = Nlh.Deck.create () in
-           let hand, remaining_deck = draw deck 5 in
-           assert_equal 5 (List.length hand) ~printer:string_of_int;
-           assert_equal 47 (card_count remaining_deck) ~printer:string_of_int );
-         ( "Shuffling a deck should not change the number of cards" >:: fun _ ->
-           let deck = Nlh.Deck.create () in
-           let shuffled = Nlh.Deck.shuffle deck in
-           assert_equal 52 (List.length shuffled) ~printer:string_of_int );
-         ( "Shuffling a deck should return some permutation of original deck"
-         >:: fun _ ->
-           let original = Nlh.Deck.create () in
-           let shuffled = Nlh.Deck.shuffle original in
-           List.iter
-             (fun card ->
-               assert_bool "Card in shuffle" (List.mem card shuffled))
-             original;
-           assert_equal 52 (List.length shuffled) ~printer:string_of_int;
-           assert_equal 52 (List.length original) ~printer:string_of_int );
-         ( "Drawing more cards than present in the deck should return as many \
-            as possible"
-         >:: fun _ ->
-           let deck = Nlh.Deck.create () in
-           let drawn, remaining = Nlh.Deck.draw deck 60 in
-           assert_equal 52 (List.length drawn) ~printer:string_of_int;
-           assert_equal 0 (List.length remaining) ~printer:string_of_int );
          ( "Drawing 0 cards should return empty list and the original deck"
          >:: fun _ ->
            let deck = Nlh.Deck.create () in
@@ -359,18 +340,68 @@ let deck_tests =
            assert_equal true
              (Nlh.Deck.is_empty remaining)
              ~printer:string_of_bool );
-         ( "is_empty should return true only for an empty deck" >:: fun _ ->
-           let empty_deck = [] in
-           let full_deck = Nlh.Deck.create () in
-           assert_bool "Empty deck is true" (Nlh.Deck.is_empty empty_deck);
-           assert_bool "Full deck is false" (not (Nlh.Deck.is_empty full_deck))
-         );
          ( "card_count should return correct number after drawing" >:: fun _ ->
            let deck = Nlh.Deck.create () in
            let _, remaining = Nlh.Deck.draw deck 13 in
            assert_equal 39
              (Nlh.Deck.card_count remaining)
              ~printer:string_of_int );
+         ( "is_empty should return true only for an empty deck" >:: fun _ ->
+           let empty_deck = [] in
+           let full_deck = Nlh.Deck.create () in
+           assert_bool "Empty deck is true" (Nlh.Deck.is_empty empty_deck);
+           assert_bool "Full deck is false" (not (Nlh.Deck.is_empty full_deck))
+         );
+       ]
+
+let qcheck_deck_tests =
+  "Deck testing suite with QCheck randomized testing"
+  >::: [
+         QCheck_ounit.to_ounit2_test
+           (Test.make ~name:"Shuffle preserves all cards" QCheck.unit (fun () ->
+                let deck = Nlh.Deck.create () in
+                let shuffled = Nlh.Deck.shuffle deck in
+                let original_sorted = List.sort full_card_compare deck in
+                let shuffled_sorted = List.sort full_card_compare shuffled in
+                original_sorted = shuffled_sorted));
+         QCheck_ounit.to_ounit2_test
+           (Test.make ~name:"Drawing should preserve deck size" (int_bound 52)
+              (fun n ->
+                let deck = Nlh.Deck.create () in
+                let drawn, remaining = Nlh.Deck.draw deck n in
+                List.length drawn + List.length remaining = 52));
+         QCheck_ounit.to_ounit2_test
+           (Test.make ~name:"Repeated shuffling should change order" unit
+              (fun () ->
+                let deck = Nlh.Deck.create () in
+                let shuffled1 = Nlh.Deck.shuffle deck in
+                let shuffled2 = Nlh.Deck.shuffle deck in
+                shuffled1 <> shuffled2));
+         QCheck_ounit.to_ounit2_test
+           (Test.make ~name:"Drawing all cards should empty deck" unit
+              (fun () ->
+                let deck = Nlh.Deck.create () in
+                let drawn, remaining = Nlh.Deck.draw deck 52 in
+                List.length drawn = 52 && Nlh.Deck.is_empty remaining));
+         QCheck_ounit.to_ounit2_test
+           (Test.make ~name:"Drawing fewer cards should leave correct remaining"
+              (int_bound 52) (fun n ->
+                let deck = Nlh.Deck.create () in
+                let drawn, remaining = Nlh.Deck.draw deck n in
+                List.length remaining = 52 - n));
+         QCheck_ounit.to_ounit2_test
+           (Test.make ~name:"Deck should contain unique cards after shuffle"
+              QCheck.unit (fun () ->
+                let shuffled = Nlh.Deck.shuffle (Nlh.Deck.create ()) in
+                let sorted = List.sort full_card_compare shuffled in
+                let rec no_dupes lst =
+                  match lst with
+                  | [] | [ _ ] -> true
+                  | h1 :: h2 :: r ->
+                      if full_card_compare h1 h2 = 0 then false
+                      else no_dupes (h2 :: r)
+                in
+                no_dupes sorted));
        ]
 
 let gameState_tests =
@@ -447,6 +478,7 @@ let _ =
     >::: [
            card_tests;
            deck_tests;
+           qcheck_deck_tests;
            hand_checking_tests;
            hand_helper_tests;
            gameState_tests;

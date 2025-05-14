@@ -9,6 +9,9 @@ Citations:
 Inspiration for the hand checking functions + infrastructure from
   https://github.com/sumaddury/pokeriq/blob/main/pokeriq/made_hand.py
 
+Inspiration for the deck shuffle function:
+    https://stackoverflow.com/questions/15095541/how-to-shuffle-list-in-on-in-ocaml
+
 References for solver research:
 [1] M. Brady. Push–Fold Strategy Charts. Upswing Poker, 2020.
 [2] HoldemResources. HU Nash Equilibrium Charts. 2025.
