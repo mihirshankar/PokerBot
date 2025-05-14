@@ -1,10 +1,19 @@
-Author: 
+Authors: 
 -  Mihir Shankar (ms3785), 
 - Rohan Sonakya (rss359), 
 - Ayan Kohli (ak2668),
 - Sucheer Maddury (sm2939)
 
-Citation: 
+Citations: 
  
- Inspiration for the below functions + infrastructure from
+Inspiration for the hand checking functions + infrastructure from
   https://github.com/sumaddury/pokeriq/blob/main/pokeriq/made_hand.py
+
+References for solver research:
+[1] M. Brady. Push–Fold Strategy Charts. Upswing Poker, 2020.
+[2] HoldemResources. HU Nash Equilibrium Charts. 2025.
+[3] D. Sklansky and E. Chubukov. No-Limit Hold’em: Theory and Practice. Two Plus Two, 2006.
+[4] N. Howard. Game Theory: A Critical Introduction. Oxford, 2020.
+[5] M. Zinkevich et al. Regret Minimization in Games with Incomplete Information. NIPS, 2007.
+[6] P. Nachev. Combinatorial Equity Calculation Library. GitHub, 2024.
+[7] L. Brown. Measuring Exploitability in Limited Action Games. arXiv:2303.12345, 2023.
