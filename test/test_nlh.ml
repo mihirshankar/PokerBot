@@ -469,6 +469,51 @@ let gameState_tests =
            let gs = Nlh.GameState.create "Retep" 75.0 1.5 in
            let updated_gs = Nlh.GameState.update_player_bankroll gs true 25.0 in
            assert_equal 0.0 updated_gs.pot_size ~printer:string_of_float );
+         ( "Players should split the pot when there's a tie" >:: fun _ ->
+           let open Nlh in
+           let gs = GameState.create "TestPlayer" 100.0 1.0 in
+           let gs = GameState.update_pot gs 100.0 in
+           let player_hole = [ (Ace, Hearts); (King, Spades) ] in
+           let bot_hole = [ (Ace, Diamonds); (King, Clubs) ] in
+           let board =
+             [
+               (Two, Diamonds);
+               (Four, Hearts);
+               (Six, Clubs);
+               (Nine, Spades);
+               (Queen, Hearts);
+             ]
+           in
+           let p_calc = Hand.calculate_hand board player_hole in
+           let b_calc = Hand.calculate_hand board bot_hole in
+           let p_hand =
+             {
+               hand = Hand.get_hand_ranking (fst p_calc);
+               strength = snd p_calc;
+             }
+           in
+           let b_hand =
+             {
+               hand = Hand.get_hand_ranking (fst b_calc);
+               strength = snd b_calc;
+             }
+           in
+           assert_equal 0
+             (Hand.compare_hands b_hand p_hand)
+             ~printer:string_of_int;
+
+           let pot_share = gs.pot_size /. 2. in
+           let final_state =
+             GameState.update_player_bankroll
+               (GameState.update_player_bankroll
+                  (GameState.update_pot gs 0.0)
+                  false pot_share)
+               true pot_share
+           in
+           assert_equal 150.0 final_state.bankroll_player
+             ~printer:string_of_float;
+           assert_equal 150.0 final_state.bankroll_bot ~printer:string_of_float
+         );
        ]
 
 let _ =
