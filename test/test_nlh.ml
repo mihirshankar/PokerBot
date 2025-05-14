@@ -29,57 +29,64 @@ let card_tests =
              ~printer:Nlh.Card.to_string;
            assert_raises (Invalid_argument "Invalid card format") (fun () ->
                of_string "Invalid") );
-         ( "to_string should correctly format all rank-suit combinations"
+         ( "to_string should correctly format rank-suit combinations"
          >:: fun _ ->
-           assert_equal "A ♤" (to_string (Ace, Spades));
-           assert_equal "2 ♡" (to_string (Two, Hearts));
-           assert_equal "J ♢" (to_string (Jack, Diamonds));
-           assert_equal "Q ♧" (to_string (Queen, Clubs)) );
+           assert_equal "A ♤" (to_string (Ace, Spades)) ~printer:Fun.id;
+           assert_equal "2 ♡" (to_string (Two, Hearts)) ~printer:Fun.id;
+           assert_equal "J ♢" (to_string (Jack, Diamonds)) ~printer:Fun.id;
+           assert_equal "Q ♧" (to_string (Queen, Clubs)) ~printer:Fun.id );
          ( "get_rank should extract the correct rank from a card" >:: fun _ ->
-           assert_equal King (get_rank (King, Spades));
-           assert_equal Four (get_rank (Four, Clubs)) );
+           assert_equal King (get_rank (King, Spades)) ~printer:rank_to_string;
+           assert_equal Four (get_rank (Four, Clubs)) ~printer:rank_to_string );
          ( "get_suit should extract the correct suit from a card" >:: fun _ ->
-           assert_equal Spades (get_suit (Ten, Spades));
-           assert_equal Diamonds (get_suit (Three, Diamonds)) );
+           assert_equal Spades (get_suit (Ten, Spades)) ~printer:suit_to_string;
+           assert_equal Diamonds
+             (get_suit (Three, Diamonds))
+             ~printer:suit_to_string );
          ( "compare should correctly identify stronger card" >:: fun _ ->
            assert (compare (Ace, Hearts) (Ten, Spades) > 0);
            assert (compare (Three, Hearts) (King, Spades) < 0);
-           assert_equal 0 (compare (Nine, Clubs) (Nine, Diamonds)) );
+           assert_equal 0
+             (compare (Nine, Clubs) (Nine, Diamonds))
+             ~printer:string_of_int );
          ( "rank_to_string should correctly convert each rank to its symbol"
          >:: fun _ ->
-           assert_equal "2" (rank_to_string Two);
-           assert_equal "3" (rank_to_string Three);
-           assert_equal "4" (rank_to_string Four);
-           assert_equal "5" (rank_to_string Five);
-           assert_equal "6" (rank_to_string Six);
-           assert_equal "7" (rank_to_string Seven);
-           assert_equal "8" (rank_to_string Eight);
-           assert_equal "9" (rank_to_string Nine);
-           assert_equal "T" (rank_to_string Ten);
-           assert_equal "J" (rank_to_string Jack);
-           assert_equal "Q" (rank_to_string Queen);
-           assert_equal "K" (rank_to_string King);
-           assert_equal "A" (rank_to_string Ace) );
+           assert_equal "2" (rank_to_string Two) ~printer:Fun.id;
+           assert_equal "3" (rank_to_string Three) ~printer:Fun.id;
+           assert_equal "4" (rank_to_string Four) ~printer:Fun.id;
+           assert_equal "5" (rank_to_string Five) ~printer:Fun.id;
+           assert_equal "6" (rank_to_string Six) ~printer:Fun.id;
+           assert_equal "7" (rank_to_string Seven) ~printer:Fun.id;
+           assert_equal "8" (rank_to_string Eight) ~printer:Fun.id;
+           assert_equal "9" (rank_to_string Nine) ~printer:Fun.id;
+           assert_equal "T" (rank_to_string Ten) ~printer:Fun.id;
+           assert_equal "J" (rank_to_string Jack) ~printer:Fun.id;
+           assert_equal "Q" (rank_to_string Queen) ~printer:Fun.id;
+           assert_equal "K" (rank_to_string King) ~printer:Fun.id;
+           assert_equal "A" (rank_to_string Ace) ~printer:Fun.id );
          ( "string_to_rank should correctly parse valid rank strings"
          >:: fun _ ->
-           assert_equal Two (string_to_rank "2");
-           assert_equal Three (string_to_rank "3");
-           assert_equal Four (string_to_rank "4");
-           assert_equal Five (string_to_rank "5");
-           assert_equal Six (string_to_rank "6");
-           assert_equal Seven (string_to_rank "7");
-           assert_equal Eight (string_to_rank "8");
-           assert_equal Nine (string_to_rank "9");
-           assert_equal Ten (string_to_rank "10");
-           assert_equal Jack (string_to_rank "Jack");
-           assert_equal Queen (string_to_rank "Queen");
-           assert_equal King (string_to_rank "King");
-           assert_equal Ace (string_to_rank "Ace") );
+           assert_equal Two (string_to_rank "2") ~printer:rank_to_string;
+           assert_equal Three (string_to_rank "3") ~printer:rank_to_string;
+           assert_equal Four (string_to_rank "4") ~printer:rank_to_string;
+           assert_equal Five (string_to_rank "5") ~printer:rank_to_string;
+           assert_equal Six (string_to_rank "6") ~printer:rank_to_string;
+           assert_equal Seven (string_to_rank "7") ~printer:rank_to_string;
+           assert_equal Eight (string_to_rank "8") ~printer:rank_to_string;
+           assert_equal Nine (string_to_rank "9") ~printer:rank_to_string;
+           assert_equal Ten (string_to_rank "10") ~printer:rank_to_string;
+           assert_equal Jack (string_to_rank "Jack") ~printer:rank_to_string;
+           assert_equal Queen (string_to_rank "Queen") ~printer:rank_to_string;
+           assert_equal King (string_to_rank "King") ~printer:rank_to_string;
+           assert_equal Ace (string_to_rank "Ace") ~printer:rank_to_string );
          ( "string_to_suit should parse all valid suit strings" >:: fun _ ->
-           assert_equal Hearts (string_to_suit "Hearts");
-           assert_equal Diamonds (string_to_suit "Diamonds");
-           assert_equal Clubs (string_to_suit "Clubs");
-           assert_equal Spades (string_to_suit "Spades") );
+           assert_equal Hearts (string_to_suit "Hearts") ~printer:suit_to_string;
+           assert_equal Diamonds
+             (string_to_suit "Diamonds")
+             ~printer:suit_to_string;
+           assert_equal Clubs (string_to_suit "Clubs") ~printer:suit_to_string;
+           assert_equal Spades (string_to_suit "Spades") ~printer:suit_to_string
+         );
          ( "string_to_rank should raise exception for invalid strings"
          >:: fun _ ->
            assert_raises (Invalid_argument "Invalid argument for rank")
@@ -90,29 +97,31 @@ let card_tests =
            assert_raises (Invalid_argument "Invalid argument for suit")
              (fun () -> string_to_suit "Stars") );
          ( "of_string should parse valid card strings" >:: fun _ ->
-           assert_equal (Queen, Spades) (of_string "Queen of Spades");
-           assert_equal (Two, Hearts) (of_string "2 of Hearts") );
+           assert_equal (Queen, Spades)
+             (of_string "Queen of Spades")
+             ~printer:Nlh.Card.to_string;
+           assert_equal (Two, Hearts) (of_string "2 of Hearts")
+             ~printer:Nlh.Card.to_string );
          ( "of_string should reject malformed card strings" >:: fun _ ->
            assert_raises (Invalid_argument "Invalid card format") (fun () ->
                of_string "Ace Spades");
            assert_raises (Invalid_argument "Invalid card format") (fun () ->
                of_string "foo bar baz") );
-         ( "rank_value should match expected numerical value for each rank"
+         ( "rank_value should match the expected numerical value for each rank"
          >:: fun _ ->
-           assert_equal 2 (rank_value (Two, Hearts));
-           assert_equal 6 (rank_value (Six, Diamonds));
-           assert_equal 8 (rank_value (Eight, Clubs));
-           assert_equal 10 (rank_value (Ten, Clubs));
-           assert_equal 12 (rank_value (Queen, Spades));
-           assert_equal 14 (rank_value (Ace, Diamonds)) );
+           assert_equal 2 (rank_value (Two, Hearts)) ~printer:string_of_int;
+           assert_equal 6 (rank_value (Six, Diamonds)) ~printer:string_of_int;
+           assert_equal 8 (rank_value (Eight, Clubs)) ~printer:string_of_int;
+           assert_equal 10 (rank_value (Ten, Clubs)) ~printer:string_of_int;
+           assert_equal 12 (rank_value (Queen, Spades)) ~printer:string_of_int;
+           assert_equal 14 (rank_value (Ace, Diamonds)) ~printer:string_of_int
+         );
        ]
 
 let hand_checking_tests =
-  "Hand testing suite"
+  "Hand checking suite"
   >::: [
-         ( "If the highest attainable hand is a royal flush, the royal flush \
-            hand checking function should find it"
-         >:: fun _ ->
+         ( "Royal flush is correctly detected" >:: fun _ ->
            let hole = [ (Ace, Hearts); (King, Hearts) ] in
            let board =
              [
@@ -123,12 +132,10 @@ let hand_checking_tests =
                (Nine, Spades);
              ]
            in
-           let expected = (9, [ 14 ]) in
-           assert_equal expected (calculate_hand board hole) ~printer:int_print
-         );
-         ( "If the highest attainable hand is a straight flush, the straight \
-            flush hand checking function should find it"
-         >:: fun _ ->
+           assert_equal (9, [ 14 ])
+             (calculate_hand board hole)
+             ~printer:int_print );
+         ( "Straight flush is correctly detected" >:: fun _ ->
            let hole = [ (Ace, Diamonds); (King, Hearts) ] in
            let board =
              [
@@ -139,12 +146,10 @@ let hand_checking_tests =
                (Nine, Hearts);
              ]
            in
-           let expected = (8, [ 13 ]) in
-           assert_equal expected (calculate_hand board hole) ~printer:int_print
-         );
-         ( "If the highest attainable hand is a four of a kind, the four of a \
-            kind hand checking function should find it"
-         >:: fun _ ->
+           assert_equal (8, [ 13 ])
+             (calculate_hand board hole)
+             ~printer:int_print );
+         ( "Four of a kind is correctly detected" >:: fun _ ->
            let hole = [ (Ace, Diamonds); (Ace, Hearts) ] in
            let board =
              [
@@ -155,12 +160,11 @@ let hand_checking_tests =
                (Nine, Hearts);
              ]
            in
-           let expected = (7, [ 14; 12 ]) in
-           assert_equal expected (calculate_hand board hole) ~printer:int_print
-         );
-         ( "If the highest attainable hand is a full house, the full house \
-            hand checking function should find it"
-         >:: fun _ ->
+           assert_equal
+             (7, [ 14; 12 ])
+             (calculate_hand board hole)
+             ~printer:int_print );
+         ( "Full house is correctly detected" >:: fun _ ->
            let hole = [ (King, Hearts); (King, Diamonds) ] in
            let board =
              [
@@ -171,28 +175,24 @@ let hand_checking_tests =
                (Four, Diamonds);
              ]
            in
-           let expected = (6, [ 13; 9 ]) in
-           assert_equal expected (calculate_hand board hole) ~printer:int_print
-         );
-         ( "If the highest attainable hand is a flush,\n\
-           \            the flush hand checking function sohuld find it"
-         >:: fun _ ->
+           assert_equal
+             (6, [ 13; 9 ])
+             (calculate_hand board hole)
+             ~printer:int_print );
+         ( "Flush is correctly detected" >:: fun _ ->
            let hole = [ (Ace, Hearts); (King, Hearts) ] in
            let board = [ (Queen, Hearts); (Two, Hearts); (Ten, Hearts) ] in
-           let expected = (5, [ 14; 13; 12; 10; 2 ]) in
-           assert_equal expected (calculate_hand board hole) ~printer:int_print
-         );
-         ( "If the highest attainable hand is a straight, the straight hand \
-            checking function sohuld find it"
-         >:: fun _ ->
+           assert_equal
+             (5, [ 14; 13; 12; 10; 2 ])
+             (calculate_hand board hole)
+             ~printer:int_print );
+         ( "Straight is correctly detected" >:: fun _ ->
            let hole = [ (Ace, Hearts); (King, Diamonds) ] in
            let board = [ (Queen, Clubs); (Jack, Spades); (Ten, Hearts) ] in
-           let expected = (4, [ 14 ]) in
-           assert_equal expected (calculate_hand board hole) ~printer:int_print
-         );
-         ( "If the highest attainable hand is a three of a kind, the three of \
-            a kind hand checking function should find it"
-         >:: fun _ ->
+           assert_equal (4, [ 14 ])
+             (calculate_hand board hole)
+             ~printer:int_print );
+         ( "Three of a kind is correctly detected" >:: fun _ ->
            let hole = [ (Queen, Hearts); (Nine, Diamonds) ] in
            let board =
              [
@@ -203,34 +203,32 @@ let hand_checking_tests =
                (Two, Clubs);
              ]
            in
-           let expected = (3, [ 12; 10; 9 ]) in
-           assert_equal expected (calculate_hand board hole) ~printer:int_print
-         );
-         ( "If the highest attainable hand is a two-pair, the two-pair hand \
-            checking function should find it"
-         >:: fun _ ->
+           assert_equal
+             (3, [ 12; 10; 9 ])
+             (calculate_hand board hole)
+             ~printer:int_print );
+         ( "Two pair is correctly detected" >:: fun _ ->
            let hole = [ (Ace, Hearts); (Ace, Diamonds) ] in
            let board = [ (King, Clubs); (King, Spades); (Ten, Hearts) ] in
-           let expected = (2, [ 14; 13; 10 ]) in
-           assert_equal expected (calculate_hand board hole) ~printer:int_print
-         );
-         ( "If the highest attainable hand is a one pair, the one pair hand \
-            checking function should find it"
-         >:: fun _ ->
+           assert_equal
+             (2, [ 14; 13; 10 ])
+             (calculate_hand board hole)
+             ~printer:int_print );
+         ( "One pair is correctly detected" >:: fun _ ->
            let hole = [ (Ace, Hearts); (Ace, Diamonds) ] in
            let board = [ (King, Clubs); (Queen, Spades); (Nine, Hearts) ] in
-           let expected = (1, [ 14; 13; 12; 9 ]) in
-           assert_equal expected (calculate_hand board hole) ~printer:int_print
-         );
-         ( "If the highest attainable hand is a high card, the high card hand \
-            checking function should find it"
-         >:: fun _ ->
+           assert_equal
+             (1, [ 14; 13; 12; 9 ])
+             (calculate_hand board hole)
+             ~printer:int_print );
+         ( "High card is correctly detected" >:: fun _ ->
            let hole = [ (Ace, Diamonds); (Seven, Clubs) ] in
            let board = [ (Queen, Hearts); (Ten, Spades); (Nine, Diamonds) ] in
-           let expected = (0, [ 14; 12; 10; 9; 7 ]) in
-           assert_equal expected (calculate_hand board hole) ~printer:int_print
-         );
-         ( "If no valid hand exists, calculate_hand should fail" >:: fun _ ->
+           assert_equal
+             (0, [ 14; 12; 10; 9; 7 ])
+             (calculate_hand board hole)
+             ~printer:int_print );
+         ( "No valid hand case" >:: fun _ ->
            assert_raises (Failure "No valid hand") (fun () ->
                calculate_hand [] []) );
        ]
@@ -258,14 +256,14 @@ let hand_helper_tests =
            assert_equal FourKind (get_hand_ranking 7);
            assert_equal StraightFlush (get_hand_ranking 8);
            assert_equal RoyalFlush (get_hand_ranking 9) );
-         ( "If one hand is a pair and the other is high card, compare_hands \
-            should correctly identify the winner"
+         ( "compare_hands should correctly identify the winner if one hand is \
+            a pair and the other is high card, "
          >:: fun _ ->
            let h1 = { hand = OnePair; strength = [ 11; 10; 9; 8 ] } in
            let h2 = { hand = HighCard; strength = [ 14; 13; 12; 9; 7 ] } in
            assert_equal 1 (compare_hands h1 h2) ~printer:string_of_int );
-         ( "If both hands are equal in ranking and strength, compare_hands \
-            should return 0 for a tie (split pot)"
+         ( "compare_hands should return 0 for a tie (split pot) if both hands \
+            are equal in ranking and strength"
          >:: fun _ ->
            let h1 = { hand = TwoPair; strength = [ 13; 12; 9 ] } in
            let h2 = { hand = TwoPair; strength = [ 13; 12; 9 ] } in
@@ -307,55 +305,59 @@ let deck_tests =
   >::: [
          ( "Creating a new deck should create a deck of 52 cards" >:: fun _ ->
            let deck = Nlh.Deck.create () in
-           assert_equal 52 (card_count deck) );
+           assert_equal 52 (card_count deck) ~printer:string_of_int );
          ( "Drawing cards from the deck should return a list containing those \
-            cards and the reamining deck"
+            cards and the remaining deck"
          >:: fun _ ->
            let deck = Nlh.Deck.create () in
            let hand, remaining_deck = draw deck 5 in
-           assert_equal 5 (List.length hand);
-           assert_equal 47 (card_count remaining_deck) );
+           assert_equal 5 (List.length hand) ~printer:string_of_int;
+           assert_equal 47 (card_count remaining_deck) ~printer:string_of_int );
          ( "Shuffling a deck should not change the number of cards" >:: fun _ ->
            let deck = Nlh.Deck.create () in
            let shuffled = Nlh.Deck.shuffle deck in
-           assert_equal 52 (List.length shuffled) );
-         ( "Shuffling a deck should result in a permutation of original deck"
+           assert_equal 52 (List.length shuffled) ~printer:string_of_int );
+         ( "Shuffling a deck should return some permutation of original deck"
          >:: fun _ ->
            let original = Nlh.Deck.create () in
            let shuffled = Nlh.Deck.shuffle original in
            List.iter
              (fun card ->
-               assert_bool "Card missing after shuffle" (List.mem card shuffled))
+               assert_bool "Card in shuffle" (List.mem card shuffled))
              original;
-           assert_equal 52 (List.length shuffled);
-           assert_equal 52 (List.length original) );
-         ( "Drawing more cards than in the deck returns as many as possible"
+           assert_equal 52 (List.length shuffled) ~printer:string_of_int;
+           assert_equal 52 (List.length original) ~printer:string_of_int );
+         ( "Drawing more cards than present in the deck should return as many \
+            as possible"
          >:: fun _ ->
            let deck = Nlh.Deck.create () in
            let drawn, remaining = Nlh.Deck.draw deck 60 in
-           assert_equal 52 (List.length drawn);
-           assert_equal 0 (List.length remaining) );
-         ( "Drawing 0 cards should return empty list and original deck"
+           assert_equal 52 (List.length drawn) ~printer:string_of_int;
+           assert_equal 0 (List.length remaining) ~printer:string_of_int );
+         ( "Drawing 0 cards should return empty list and the original deck"
          >:: fun _ ->
            let deck = Nlh.Deck.create () in
            let drawn, remaining = Nlh.Deck.draw deck 0 in
-           assert_equal [] drawn;
-           assert_equal deck remaining );
+           assert_equal [] drawn ~printer:(fun _ -> "[]");
+           assert_equal deck remaining ~printer:(fun _ -> "deck") );
          ( "Drawing all cards should leave an empty deck" >:: fun _ ->
            let deck = Nlh.Deck.create () in
            let _, remaining = Nlh.Deck.draw deck 52 in
-           assert_equal true (Nlh.Deck.is_empty remaining) );
+           assert_equal true
+             (Nlh.Deck.is_empty remaining)
+             ~printer:string_of_bool );
          ( "is_empty should return true only for an empty deck" >:: fun _ ->
            let empty_deck = [] in
            let full_deck = Nlh.Deck.create () in
-           assert_bool "Empty deck should return true"
-             (Nlh.Deck.is_empty empty_deck);
-           assert_bool "Full deck should return false"
-             (not (Nlh.Deck.is_empty full_deck)) );
+           assert_bool "Empty deck is true" (Nlh.Deck.is_empty empty_deck);
+           assert_bool "Full deck is false" (not (Nlh.Deck.is_empty full_deck))
+         );
          ( "card_count should return correct number after drawing" >:: fun _ ->
            let deck = Nlh.Deck.create () in
            let _, remaining = Nlh.Deck.draw deck 13 in
-           assert_equal 39 (Nlh.Deck.card_count remaining) );
+           assert_equal 39
+             (Nlh.Deck.card_count remaining)
+             ~printer:string_of_int );
        ]
 
 let gameState_tests =
@@ -363,64 +365,66 @@ let gameState_tests =
   >::: [
          ( "Creating a new game state should correctly initialize fields"
          >:: fun _ ->
-           let gs = Nlh.GameState.create "Alice" 100.0 1.0 in
-           assert_equal "Alice" gs.player;
-           assert_equal 100.0 gs.bankroll_player;
-           assert_equal 100.0 gs.bankroll_bot;
-           assert_equal 0.0 gs.pot_size;
-           assert_equal 1.0 gs.small_blind_amount;
-           assert_equal 2.0 gs.big_blind_amount;
-           assert_equal true gs.player_first );
+           let gs = Nlh.GameState.create "Peter" 100.0 1.0 in
+           assert_equal "Peter" gs.player ~printer:(fun x -> x);
+           assert_equal 100.0 gs.bankroll_player ~printer:string_of_float;
+           assert_equal 100.0 gs.bankroll_bot ~printer:string_of_float;
+           assert_equal 0.0 gs.pot_size ~printer:string_of_float;
+           assert_equal 1.0 gs.small_blind_amount ~printer:string_of_float;
+           assert_equal 2.0 gs.big_blind_amount ~printer:string_of_float;
+           assert_equal true gs.player_first ~printer:string_of_bool );
          ( "update_player should toggle player_first field" >:: fun _ ->
-           let gs = Nlh.GameState.create "Bob" 50.0 0.5 in
+           let gs = Nlh.GameState.create "Stewie" 50.0 0.5 in
            let gs_updated = Nlh.GameState.update_player gs in
-           assert_equal false gs_updated.player_first;
+           assert_equal false gs_updated.player_first ~printer:string_of_bool;
            let gs_updated_again = Nlh.GameState.update_player gs_updated in
-           assert_equal true gs_updated_again.player_first );
+           assert_equal true gs_updated_again.player_first
+             ~printer:string_of_bool );
          ( "update_pot should update pot size with positive value" >:: fun _ ->
-           let gs = Nlh.GameState.create "Carol" 25.0 1.0 in
+           let gs = Nlh.GameState.create "Lois" 25.0 1.0 in
            let updated_gs = Nlh.GameState.update_pot gs 10.5 in
-           assert_equal 10.5 updated_gs.pot_size );
+           assert_equal 10.5 updated_gs.pot_size ~printer:string_of_float );
          ( "update_pot should update pot size to zero" >:: fun _ ->
-           let gs = Nlh.GameState.create "David" 25.0 1.0 in
+           let gs = Nlh.GameState.create "Brian" 25.0 1.0 in
            let updated_gs = Nlh.GameState.update_pot gs 0.0 in
-           assert_equal 0.0 updated_gs.pot_size );
-         ( "update_pot should accept negative values (even if unrealistic)"
-         >:: fun _ ->
-           let gs = Nlh.GameState.create "Eve" 25.0 1.0 in
+           assert_equal 0.0 updated_gs.pot_size ~printer:string_of_float );
+         ( "update_pot should accept negative values" >:: fun _ ->
+           let gs = Nlh.GameState.create "Meg" 25.0 1.0 in
            let updated_gs = Nlh.GameState.update_pot gs (-5.0) in
-           assert_equal (-5.0) updated_gs.pot_size );
+           assert_equal (-5.0) updated_gs.pot_size ~printer:string_of_float );
          ( "update_player_bankroll should add to player bankroll when \
             bot_cond=false"
          >:: fun _ ->
-           let gs = Nlh.GameState.create "Frank" 30.0 1.0 in
+           let gs = Nlh.GameState.create "Chris" 30.0 1.0 in
            let updated_gs = Nlh.GameState.update_player_bankroll gs false 5.0 in
-           assert_equal 35.0 updated_gs.bankroll_player;
-           assert_equal 30.0 updated_gs.bankroll_bot );
+           assert_equal 35.0 updated_gs.bankroll_player ~printer:string_of_float;
+           assert_equal 30.0 updated_gs.bankroll_bot ~printer:string_of_float );
          ( "update_player_bankroll should add to bot bankroll when bot_cond=true"
          >:: fun _ ->
-           let gs = Nlh.GameState.create "Grace" 40.0 2.0 in
+           let gs = Nlh.GameState.create "Joe" 40.0 2.0 in
            let updated_gs = Nlh.GameState.update_player_bankroll gs true 10.0 in
-           assert_equal 50.0 updated_gs.bankroll_bot;
-           assert_equal 40.0 updated_gs.bankroll_player );
+           assert_equal 50.0 updated_gs.bankroll_bot ~printer:string_of_float;
+           assert_equal 40.0 updated_gs.bankroll_player ~printer:string_of_float
+         );
          ( "update_player_bankroll should handle negative additions" >:: fun _ ->
-           let gs = Nlh.GameState.create "Hank" 100.0 5.0 in
+           let gs = Nlh.GameState.create "Cleveland" 100.0 5.0 in
            let updated_gs =
              Nlh.GameState.update_player_bankroll gs false (-20.0)
            in
-           assert_equal 80.0 updated_gs.bankroll_player );
+           assert_equal 80.0 updated_gs.bankroll_player ~printer:string_of_float
+         );
          ( "Ensure that update_pot does not change bankroll or player_first"
          >:: fun _ ->
-           let gs = Nlh.GameState.create "Ivy" 60.0 2.0 in
+           let gs = Nlh.GameState.create "Quagmire" 60.0 2.0 in
            let updated_gs = Nlh.GameState.update_pot gs 15.0 in
-           assert_equal 60.0 updated_gs.bankroll_bot;
-           assert_equal 60.0 updated_gs.bankroll_player;
-           assert_equal true updated_gs.player_first );
+           assert_equal 60.0 updated_gs.bankroll_bot ~printer:string_of_float;
+           assert_equal 60.0 updated_gs.bankroll_player ~printer:string_of_float;
+           assert_equal true updated_gs.player_first ~printer:string_of_bool );
          ( "Ensure that update_player_bankroll does not change pot size"
          >:: fun _ ->
-           let gs = Nlh.GameState.create "Jake" 75.0 1.5 in
+           let gs = Nlh.GameState.create "Retep" 75.0 1.5 in
            let updated_gs = Nlh.GameState.update_player_bankroll gs true 25.0 in
-           assert_equal 0.0 updated_gs.pot_size );
+           assert_equal 0.0 updated_gs.pot_size ~printer:string_of_float );
        ]
 
 let _ =
