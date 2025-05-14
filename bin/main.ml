@@ -305,7 +305,7 @@ let rec continue_loop game =
         let final_state = Nlh.GameState.update_player final_state in
         continue_loop final_state
       end
-      else begin
+      else if compare < 0 then begin
         let player_string =
           List.map (fun x -> Nlh.Card.to_string x) player_cards
           |> String.concat " | "
@@ -330,6 +330,27 @@ let rec continue_loop game =
             (Nlh.GameState.update_player_bankroll pre_final false
                (player_stack +. game.bankroll_player))
             true bot_stack
+        in
+        let final_state = Nlh.GameState.update_player final_state in
+        continue_loop final_state
+      end
+      else if compare = 0 then begin
+        Printf.printf
+          "\n%s%sIt's a split pot! (Everybody loves a chop pot!) %s\n" bold cyan
+          reset;
+        let half_pot = updated_game.pot_size /. 2.0 in
+        let remainder = updated_game.pot_size -. (half_pot *. 2.0) in
+        let updated_state = Nlh.GameState.update_pot updated_game 0.0 in
+        let bot_add = half_pot in
+        let player_add =
+          if remainder > 0.0 then half_pot +. remainder else half_pot
+        in
+        let final_state =
+          Nlh.GameState.update_player_bankroll
+            (Nlh.GameState.update_player_bankroll updated_state false
+               (player_add +. game.bankroll_player))
+            true
+            (bot_add +. game.bankroll_bot)
         in
         let final_state = Nlh.GameState.update_player final_state in
         continue_loop final_state
