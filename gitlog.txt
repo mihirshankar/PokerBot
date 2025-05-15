@@ -1,3 +1,157 @@
+commit ce1ecf62d8ecb084b6a7e8e8d3a9e1a161a2cab3
+Author: Sucheer Maddury <sm2939@cornell.edu>
+Date:   Wed May 14 22:42:50 2025 -0400
+
+    Remove obsolete files that are no longer needed
+
+commit 706d2f19ec37cc8265b6cf2ac9c201c3232e43e1
+Author: Sucheer Maddury <sm2939@cornell.edu>
+Date:   Wed May 14 22:36:03 2025 -0400
+
+    Manually reconciled working tree with origin/main
+
+commit 02f6b8f7b20cd70de86ae611605460c154900196
+Author: Sucheer Maddury <sm2939@cornell.edu>
+Date:   Wed May 14 22:28:40 2025 -0400
+
+    fixing git
+
+commit 3f1f0f8080eb445f385af5e0706477ccf5f9af57
+Author: Mihir <ms3785@cornell.edu>
+Date:   Wed May 14 21:41:12 2025 -0400
+
+    Updated Solver file
+    
+    - Now reads Json file and updates frequencies as needed
+
+commit 64ff6d06fd43a7de1cb61e6df3583f139fe444e5
+Author: Mihir <ms3785@cornell.edu>
+Date:   Wed May 14 20:23:06 2025 -0400
+
+    Combine Infrastructure_checker and updated main file
+
+commit ebbef9bd908efb1f9bd33b2807054743cec763d9
+Author: Sucheer Maddury <sm2939@cornell.edu>
+Date:   Wed May 14 20:12:17 2025 -0400
+
+    Equity solver v1. Fixed some hand issues.
+
+commit c2d22079545d78bee5c8257b61a254d148e2f527
+Author: Ayan <ak2668@cornell.edu>
+Date:   Wed May 14 17:29:16 2025 -0400
+
+    Updated authors and gallery file in preparation for MS3
+
+commit cec7dfdcb53221aab9b8a1168113fea93642a942
+Author: Ayan <ak2668@cornell.edu>
+Date:   Wed May 14 16:58:38 2025 -0400
+
+    Added additional function to help print hand ranking types in test cases
+
+commit bd43c8525299bdf90e15f60e44e53124074a231f
+Merge: 64400a6 957bd56
+Author: Ayan <ak2668@cornell.edu>
+Date:   Wed May 14 16:47:04 2025 -0400
+
+    Merge branch 'main' of github.coecis.cornell.edu:sm2939/Functional-Four
+
+commit 64400a69b7c811d9343dff25e2428832f7b4787f
+Author: Ayan <ak2668@cornell.edu>
+Date:   Wed May 14 16:47:01 2025 -0400
+
+    Added printer arguments for all assert_equal test cases
+
+commit 957bd569f7a0d66da5478684ac10cf5f46926616
+Author: Mihir <ms3785@cornell.edu>
+Date:   Mon May 12 14:43:32 2025 -0400
+
+    Updated the user interface
+    
+    - ensured that exceptions are not thrown, and program is user friendly
+    - displays bankroll at the end of the game.
+    - displays total winnings/losses after every round
+
+commit 12bdb781a93d894e921e8ac085c3cf9cb46d2400
+Merge: 3ea3cbd 37d1332
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Fri May 9 16:21:10 2025 -0400
+
+    Merge branch 'main' of github.coecis.cornell.edu:sm2939/Functional-Four
+
+commit 3ea3cbd8f3bf1ba0787a8b8448007a22ddbe7b40
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Fri May 9 16:20:52 2025 -0400
+
+    created stub function for equity, showed cards if both go all in
+
+commit 37d1332fd41219b050470dd243a1f7149fe86725
+Author: Ayan <ak2668@cornell.edu>
+Date:   Tue May 6 19:09:59 2025 -0400
+
+    Wrote test cases for deck, card, and hand to achieve greater Bisect coverage
+
+commit f1450de5d99730792b9353367aa9f6c88093ed3b
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Tue May 6 17:22:49 2025 -0400
+
+    updated ending print statement
+
+commit dbf4aaff3bcfa4d104e67e6f266c2dd9c4ddd9f7
+Author: Ayan <ak2668@cornell.edu>
+Date:   Tue May 6 16:43:16 2025 -0400
+
+    Added test cases for gameState.ml and extended card testing suite to improve coverage
+
+commit 1bca040eedb34c7d50e2c82e9a8cb2aa988e6615
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Tue May 6 15:31:43 2025 -0400
+
+    added card animation
+
+commit 4c76e7774d1c6256f9d65fea2cdfb5ab640520ac
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Tue May 6 14:56:57 2025 -0400
+
+    improved look of code with ANSI terminal
+
+commit 0ec1b9f851d3b7632bcf4d7f61132a575fbc2720
+Author: Ayan <ak2668@cornell.edu>
+Date:   Mon Apr 28 11:53:36 2025 -0400
+
+    Installed bisect and improved test cases to reach 80%+ coverage for hand.ml
+
+commit 3dc8a3a6b4ef2845c4d1d872f146492c9ab42b0b
+Author: Ayan <ak2668@cornell.edu>
+Date:   Mon Apr 28 11:44:57 2025 -0400
+
+    Finished testing suite for all hand checking functions in hand.ml
+
+commit ceae2f5e43272c8d4a73593f38e9d544d23ce141
+Author: Ayan <ak2668@cornell.edu>
+Date:   Mon Apr 28 11:30:23 2025 -0400
+
+    Added some of the test suite for test.nlh
+
+commit 5f715bd8ae35c799c1aed224424d0281a3e7f7e9
+Author: Mihir <ms3785@cornell.edu>
+Date:   Mon Apr 28 11:23:00 2025 -0400
+
+    updated main ml
+    
+    - safe guarded against invalid user inputs
+
+commit 889449c36a47f4d75801400ca438e16da1a7440b
+Author: Mihir <ms3785@cornell.edu>
+Date:   Mon Apr 7 14:40:11 2025 -0400
+
+    Updated Gallery.yaml file
+
+commit de3bb9a623320340dea40050d0c73cbf5178d5c3
+Author: Mihir <ms3785@cornell.edu>
+Date:   Fri Mar 28 18:28:06 2025 -0400
+
+    Added documentation
+
 commit b47dede9906512720071a34c83a9cf9df6efc14c
 Author: Mihir <ms3785@cornell.edu>
 Date:   Fri Mar 28 18:22:42 2025 -0400
