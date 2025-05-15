@@ -25,13 +25,10 @@ let card_top = "+----+"
 
 let card_box = [| "┌─────┐"; "│     │"; "│     │"; "└─────┘" |]
 
-(* Function to display equity and hand information when both players go
-   all-in *)
+
 
 let display_equity (player_cards : card list) (bot_cards : card list)
-    (deck : card list) (* adjust type if your Deck.t alias differs *) : unit =
-  (* 1 ▸ scrub the deck of already-dealt hole cards *)
-  (* helper: turn a two-element list into a tuple *)
+    (deck : card list): unit =
   let pair_from_list = function
     | [ c1; c2 ] -> (c1, c2)
     | _ -> invalid_arg "Hole-card list must contain exactly two cards"
@@ -39,7 +36,6 @@ let display_equity (player_cards : card list) (bot_cards : card list)
   let player_hole = pair_from_list player_cards in
   let bot_hole = pair_from_list bot_cards in
 
-  (* scrub deck of dealt cards *)
   let reduced_deck =
     List.filter
       (fun c -> not (List.mem c player_cards || List.mem c bot_cards))
@@ -106,7 +102,7 @@ let rec continue_loop game =
   in
   if not cond then (
     Printf.printf
-      "%s%sThank you for playing poker.%s\nYour total take away is: %s%s$%.2f%s"
+      "%s%sThank you for playing poker.%s\nYour total take away is: %s%s$%.2f%s\n"
       bold red reset bold green game.bankroll_player reset;
     exit 0)
   else if game.bankroll_player <= 0. then (
