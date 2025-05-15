@@ -47,12 +47,14 @@ let display_equity (player_cards : card list) (bot_cards : card list)
   in
 
   (* exact equity *)
-  let hero_eq = equity_exact player_hole bot_hole reduced_deck in
-  let villain_eq = 1.0 -. hero_eq in
+  let eq = equity_exact player_hole bot_hole reduced_deck in
 
   (* pretty print *)
-  Printf.printf "\nHero equity: %.2f%%   |   Villain equity: %.2f%%\n"
-    (hero_eq *. 100.0) (villain_eq *. 100.0);
+  Printf.printf
+    "\nHero equity: %.2f%%   |   Villain equity: %.2f%%   |   Tie: %.2f%%\n"
+    (fst (fst eq) *. 100.0)
+    (snd (fst eq) *. 100.0)
+    (snd eq *. 100.0);
   flush stdout
 
 let clear_screen () =
