@@ -119,7 +119,7 @@ let rec continue_loop game =
 
   Printf.printf "\n%s" box_top;
   Printf.printf "\n%sYour current bankroll is: %s%.2f%s" bold green
-    game.bankroll_player reset;
+    updated_game.bankroll_player reset;
   Printf.printf "\n%sYour current stack is: %s%.2f%s\n" bold yellow player_stack
     reset;
 
@@ -234,8 +234,6 @@ let rec continue_loop game =
         Nlh.GameState.update_pot updated_game
           (updated_game.pot_size +. bot_stack +. player_stack)
       in
-      let player_stack = 0. in
-      let bot_stack = 0. in
 
       Printf.printf
         "\n\
@@ -292,20 +290,19 @@ let rec continue_loop game =
         Printf.printf "%s%s%sThe Bot won the round!%s\n" bold bg_red white reset;
         Printf.printf "%sYou lost: %s$%.2f%s" bold green updated_game.pot_size
           reset;
-        let bot_stack =
-          bot_stack +. updated_game.pot_size +. game.bankroll_bot
+        let delta_bot = updated_game.pot_size in
+        let delta_player = 0.0 in
+
+        let cleared = Nlh.GameState.update_pot updated_game 0.0 in
+        let interim_state =
+          Nlh.GameState.update_player_bankroll cleared false delta_player
         in
-        let pre_final = Nlh.GameState.update_pot updated_game 0. in
         let final_state =
-          Nlh.GameState.update_player_bankroll
-            (Nlh.GameState.update_player_bankroll pre_final false
-               (player_stack +. game.bankroll_player))
-            true bot_stack
+          Nlh.GameState.update_player_bankroll interim_state true delta_bot
         in
-        let final_state = Nlh.GameState.update_player final_state in
-        continue_loop final_state
+        continue_loop (Nlh.GameState.update_player final_state)
       end
-      else begin
+      else if compare < 0 then begin
         let player_string =
           List.map (fun x -> Nlh.Card.to_string x) player_cards
           |> String.concat " | "
@@ -321,18 +318,38 @@ let rec continue_loop game =
         Printf.printf "%s%s%sYou won the round!%s\n" bold bg_green white reset;
         Printf.printf "%sYou won: %s$%.2f%s" bold green updated_game.pot_size
           reset;
-        let player_stack =
-          bot_stack +. updated_game.pot_size +. game.bankroll_player
+        let delta_player = updated_game.pot_size in
+        (* player gets the pot *)
+        let delta_bot = 0.0 in
+        (* bot gets nothing *)
+
+        let cleared = Nlh.GameState.update_pot updated_game 0.0 in
+        let interim_state =
+          Nlh.GameState.update_player_bankroll cleared false delta_player
         in
-        let pre_final = Nlh.GameState.update_pot updated_game 0. in
+        let final_state =
+          Nlh.GameState.update_player_bankroll interim_state true delta_bot
+        in
+
+        continue_loop (Nlh.GameState.update_player final_state)
+      end
+      else if compare = 0 then begin
+        Printf.printf
+          "\n%s%sIt's a split pot! (Everybody loves a chop pot!) %s\n" bold cyan
+          reset;
+        let half_pot = updated_game.pot_size /. 2.0 in
+        let remainder = updated_game.pot_size -. (half_pot *. 2.0) in
+        let bot_add = half_pot in
+        let player_add =
+          if remainder > 0.0 then half_pot +. remainder else half_pot
+        in
+        let cleared = Nlh.GameState.update_pot updated_game 0.0 in
         let final_state =
           Nlh.GameState.update_player_bankroll
-            (Nlh.GameState.update_player_bankroll pre_final false
-               (player_stack +. game.bankroll_player))
-            true bot_stack
+            (Nlh.GameState.update_player_bankroll cleared false player_add)
+            true bot_add
         in
-        let final_state = Nlh.GameState.update_player final_state in
-        continue_loop final_state
+        continue_loop (Nlh.GameState.update_player final_state)
       end
 
 let rec main_loop () =
