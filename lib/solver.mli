@@ -19,6 +19,10 @@ val get_ranges : unit -> range_table
 (** [get_ranges ()] returns the current IP and OOP range tables. Fails if not
     yet initialized. *)
 
+val ranges_ref : range_table option ref
+(** [ranges_ref] holds the currently loaded IP/OOP ranges, or None until
+    [init_ranges] is called). *)
+
 (** {1 Core functionality} *)
 
 val key_of_cards : Card.card list -> string

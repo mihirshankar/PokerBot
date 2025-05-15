@@ -745,6 +745,31 @@ let equilibrium_tests =
              bb );
        ]
 
+let with_freq freq f =
+  let ip_tbl = Nlh.Solver.StringMap.(empty |> add "AA" freq) in
+  let oop_tbl = Nlh.Solver.StringMap.empty in
+  ranges_ref := Some { ip = ip_tbl; oop = oop_tbl };
+  f ()
+
+let random_out_decision =
+  Test.make ~name:"output_decision empirical frequency matches lookup"
+    ~count:2000
+    (QCheck.make ~print:string_of_float
+       (Gen.oneofl [ 0.0; 0.25; 0.5; 0.75; 1.0 ]))
+    (fun freq ->
+      let gs = Nlh.GameState.create "Retep" 100.0 1.0 in
+      let trials = 1000 in
+      let pos =
+        List.init trials (fun _ ->
+            with_freq freq (fun () ->
+                output_decision gs [ (Ace, Spades); (Ace, Hearts) ]))
+        |> List.filter Fun.id |> List.length
+      in
+      let p = float_of_int pos /. float_of_int trials in
+      abs_float (p -. freq) < 0.10)
+
+let qcheck_solver_tests = QCheck_ounit.to_ounit2_test random_out_decision
+
 let _ =
   let open OUnit2 in
   run_test_tt_main
@@ -760,4 +785,5 @@ let _ =
            buckets_tests;
            solver_tests;
            equilibrium_tests;
+           qcheck_solver_tests;
          ])
