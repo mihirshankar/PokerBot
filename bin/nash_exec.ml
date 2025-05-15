@@ -10,7 +10,9 @@ let () =
   let log_every = int_of_string Sys.argv.(2) in
   Printf.eprintf "Running solve with %d iters, log_every=%d\n%!" iterations
     log_every;
-  let sb_strat, bb_strat = solve ~iterations ~log_every in
+  let sb_strat, bb_strat =
+    solve ~sb_thresh:0.6 ~bb_thresh:0.4 ~iterations ~log_every
+  in
   Printf.eprintf ">> SOLVE COMPLETED <<\n%!";
   Array.iteri
     (fun i row ->

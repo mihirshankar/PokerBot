@@ -4,6 +4,7 @@ open Nlh.GameState
 open Nlh.Hand
 open Nlh.Solver
 open Nlh.Equity
+open Nlh.Equilibrium.Equilibrium
 
 let reset = "\027[0m"
 let bold = "\027[1m"

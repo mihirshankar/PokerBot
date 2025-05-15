@@ -1,5 +1,5 @@
 (library
  (name nlh)
- (libraries     yojson)
+ (libraries  unix  yojson)
   (instrumentation
   (backend bisect_ppx)))

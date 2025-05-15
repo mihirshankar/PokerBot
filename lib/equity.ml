@@ -4,7 +4,7 @@ open Hand
 
 (** [equity_exact_debug h1 h2 deck] enumerates all boards between hole pairs
     [h1] and [h2], debug-printing any comparison failures. *)
-let equity_exact ?(trials = 10_000) ((h1a, h1b) : card * card)
+let equity_exact ?(trials = 10000) ((h1a, h1b) : card * card)
     ((h2a, h2b) : card * card) (deck : deck) : (float * float) * float =
   Random.self_init ();
 
