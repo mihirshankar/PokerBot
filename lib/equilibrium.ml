@@ -9,7 +9,7 @@ module Equilibrium = struct
   let num_hands = Array.length bucket_list
 
   (* Build the Monte Carlo equity matrix with progress logging *)
-  let compute_equity_matrix () : float array array =
+  let compute_equity_matrix () =
     Printf.eprintf "Initializing equity matrix for %d hand buckets...\n%!"
       num_hands;
     let start_time = Unix.gettimeofday () in
@@ -38,17 +38,17 @@ module Equilibrium = struct
     Printf.eprintf "Equity matrix completed.\n%!";
     matrix
 
-  let save_equity_matrix_to_json file mat =
+  let save_equity_matrix_to_json f mat =
     let json_rows =
       mat
       |> Array.map (fun row ->
              `List (Array.to_list (Array.map (fun x -> `Float x) row)))
       |> Array.to_list
     in
-    `List json_rows |> Yojson.Basic.to_file file
+    `List json_rows |> Yojson.Basic.to_file f
 
-  let load_equity_matrix_from_json file =
-    match Yojson.Basic.from_file file with
+  let load_equity_matrix_from_json f =
+    match Yojson.Basic.from_file f with
     | `List rows ->
         rows
         |> List.map (function
@@ -62,7 +62,7 @@ module Equilibrium = struct
         |> Array.of_list
     | _ -> failwith "Invalid equity matrix file"
 
-  let solve ~sb_thresh ~bb_thresh ~iterations:_ ~log_every:_ =
+  let solve sb_thresh bb_thresh =
     Printf.eprintf "Generating closed-form ranges...\n%!";
 
     (* Load/compute equity matrix *)
@@ -105,10 +105,10 @@ module Equilibrium = struct
           float_of_int !cntr /. float_of_int num_hands)
     in
 
-    let write_json_with_newlines file json =
+    let write_json_with_newlines f json =
       let compact = Yojson.Basic.to_string json in
       let with_nl = String.split_on_char ',' compact |> String.concat ",\n" in
-      let oc = open_out file in
+      let oc = open_out f in
       output_string oc with_nl;
       close_out oc
     in
