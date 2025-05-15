@@ -5,6 +5,9 @@ open Nlh.Hand
 open Nlh.GameState
 open QCheck
 open Nlh.Equity
+open Nlh.Solver
+open Nlh.Equilibrium.Equilibrium
+open Nlh.Buckets
 
 (** [int_print lst] prints out the values of an int list option, either
     outputting the string version of the list if it exists or None if not*)
@@ -619,6 +622,41 @@ let equity_tests =
              ((Two, Hearts), (Two, Spades)) );
        ]
 
+let buckets_tests =
+  "Buckets testing suite"
+  >::: [
+         ( "Drop removes the first n items from a list" >:: fun _ ->
+           assert_equal [ 4; 5 ]
+             (drop 3 [ 1; 2; 3; 4; 5 ])
+             ~printer:int_list_print;
+           assert_equal [ 1; 2 ] (drop 0 [ 1; 2 ]) ~printer:int_list_print;
+           assert_equal [] (drop 10 [ 3; 4 ]) ~printer:int_list_print );
+         ( "Ranks contains 13 ranks from Ace down to Two" >:: fun _ ->
+           assert_equal 13 (List.length ranks) ~printer:string_of_int;
+           assert_equal Ace (List.hd ranks) ~printer:rank_to_string;
+           assert_equal Two (List.hd (List.rev ranks)) ~printer:rank_to_string
+         );
+         ( "bucket_list has 169 buckets" >:: fun _ ->
+           assert_equal 169 (Array.length bucket_list) ~printer:string_of_int );
+         ( "First bucket is AA with two Aces" >:: fun _ ->
+           assert_equal "AA" (hand_bucket_of_index 0);
+           let c1, c2 = rep_hole_of_index 0 in
+           assert_equal Ace (get_rank c1) ~printer:rank_to_string;
+           assert_equal Ace (get_rank c2) ~printer:rank_to_string );
+         ( "Last bucket should be 32o with Three and Two" >:: fun _ ->
+           assert_equal "32o" (hand_bucket_of_index 168);
+           let d1, d2 = rep_hole_of_index 168 in
+           let rs = [ get_rank d1; get_rank d2 ] in
+           assert_bool "contains Three" (List.mem Three rs);
+           assert_bool "contains Two" (List.mem Two rs) );
+         ( "rep_hole_of_index should reject negative index" >:: fun _ ->
+           assert_raises (Invalid_argument "rep_hole_of_index: out of range")
+             (fun () -> ignore (rep_hole_of_index (-1))) );
+         ( "hand_bucket_of_index should reject index >=169" >:: fun _ ->
+           assert_raises (Invalid_argument "hand_bucket_of_index: out of range")
+             (fun () -> ignore (hand_bucket_of_index 200)) );
+       ]
+
 let _ =
   let open OUnit2 in
   run_test_tt_main
@@ -631,4 +669,5 @@ let _ =
            hand_helper_tests;
            gameState_tests;
            equity_tests;
+           buckets_tests;
          ])
