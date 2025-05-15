@@ -2,8 +2,8 @@ open Card
 open Deck
 open Hand
 
-(** [equity_exact_debug h1 h2 deck] enumerates all boards between hole pairs
-    [h1] and [h2], debug-printing any comparison failures. *)
+(** [equity_exact h1 h2 deck] enumerates all boards between hole pairs [h1] and
+    [h2] *)
 let equity_exact ((h1a, h1b) : card * card) ((h2a, h2b) : card * card)
     (deck : deck) : (float * float) * float =
   let cards = Array.of_list deck in

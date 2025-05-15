@@ -83,6 +83,65 @@ let calc_buy_in total_bankroll big_blind =
   Printf.printf "%sYou can afford %d full buy-ins.%s\n" green num_buy_ins reset;
   buy_in
 
+(** [decide_bankroll ()] asks the user to choose a bankroll between 50,000 and
+    300,000. *)
+let rec decide_bankroll () =
+  try
+    let input = float_of_string (read_line ()) in
+    if input >= 50000. && input <= 300000. then input
+    else (
+      Printf.printf
+        "%sPlease enter a bankroll number between 50,000 - 300,000.%s: " red
+        reset;
+      decide_bankroll ())
+  with Failure _ ->
+    Printf.printf
+      "%sValue is not a number. (Do not add any commas) Please enter a value \
+       again:%s "
+      red reset;
+    decide_bankroll ()
+
+(** [get_user_input ()] prompts the user for 'all' or 'fold' and returns a
+    boolean. *)
+let rec get_user_input () =
+  Printf.printf
+    "\n%s%sDo you want to go All-in or Fold? (Enter: 'all' or 'fold')%s: " bold
+    yellow reset;
+  let action = read_line () |> String.lowercase_ascii in
+  match action with
+  | "all" -> true
+  | "fold" -> false
+  | _ ->
+      Printf.printf "%sInvalid action. Please type 'all' or 'fold'.%s " red
+        reset;
+      get_user_input ()
+
+(** [decide_small_blind max_bb] asks user to enter a small blind between 1 and
+    [max_bb]. *)
+let rec decide_small_blind max_bb =
+  try
+    let input = float_of_string (read_line ()) in
+    if input > 0. && input <= max_bb then input
+    else (
+      Printf.printf "%sPlease enter a Small Blind amount between 1 - %.2f.%s\n"
+        red max_bb reset;
+      decide_small_blind max_bb)
+  with Failure _ ->
+    Printf.printf
+      "%sValue is not a number. (Do not add any commas) Please enter a value \
+       again:%s "
+      red reset;
+    decide_small_blind max_bb
+
+(** [print_start_screen ()] displays the welcome and game rule screen. *)
+let print_start_screen () =
+  Printf.printf "%s%s%s\n" bold box_top reset;
+  Printf.printf
+    "%s%s         WELCOME TO NO LIMIT TEXAS HOLD'EM POKER         %s\n" bg_blue
+    white reset;
+  Printf.printf "%s%s%s\n\n" bold box_bottom reset;
+  Printf.printf "%s%sPlease enter your name:%s " bold cyan reset
+
 let rec continue_loop game =
   Printf.printf "\n%s%sWould you like to continue the game? Enter(Y/N): %s" bold
     cyan reset;
@@ -376,14 +435,7 @@ let rec continue_loop game =
       end
 
 let rec main_loop () =
-  Printf.printf "%s%s%s\n" bold box_top reset;
-  Printf.printf
-    "%s%s         WELCOME TO NO LIMIT TEXAS HOLD'EM POKER         %s\n" bg_blue
-    white reset;
-  Printf.printf "%s%s%s\n\n" bold box_bottom reset;
-
-  Printf.printf "%s%sPlease enter your name:%s " bold cyan reset;
-
+  print_start_screen ();
   let player = read_line () in
 
   Printf.printf
@@ -396,53 +448,16 @@ let rec main_loop () =
      300,000:%s "
     bold yellow reset bold green reset;
 
-  let rec decide_bankroll () =
-    try
-      let user_input = float_of_string (read_line ()) in
-      if user_input >= 50000. && user_input <= 300000. then user_input
-      else (
-        Printf.printf
-          "%sPlease enter a bankroll number between 50,000 - 300,000.%s: " red
-          reset;
-        decide_bankroll ())
-    with Failure _ ->
-      Printf.printf
-        "%sValue is not a number. (Do not add any commas) Please enter a value \
-         again:%s "
-        red reset;
-      decide_bankroll ()
-  in
-
   let user_bankroll = decide_bankroll () in
 
   Printf.printf
     "%sYour bankroll is: %s%.2f%s\n\
      %sThe all-in amount is 100 × big blind.%s\n\
-     %sEnter an amount to decide the small blind between 1 and %.2f (This is \
-     big blind / 2):%s "
+     %sEnter an amount to decide the small blind between 1 and %.2f:%s "
     bold green user_bankroll reset yellow reset bold (user_bankroll /. 200.)
     reset;
 
-  let small_blind =
-    let rec decide_small_blind () =
-      try
-        let user_input = float_of_string (read_line ()) in
-        if user_input > 0. && user_input <= user_bankroll /. 200. then
-          user_input
-        else (
-          Printf.printf
-            "%sPlease enter a Small Blind amount between 1 - %.2f.%s\n" red
-            (user_bankroll /. 200.) reset;
-          decide_small_blind ())
-      with Failure _ ->
-        Printf.printf
-          "%sValue is not a number. (Do not add any commas) Please enter a \
-           value again:%s "
-          red reset;
-        decide_small_blind ()
-    in
-    decide_small_blind ()
-  in
+  let small_blind = decide_small_blind (user_bankroll /. 200.) in
 
   Printf.printf
     "%s%sYour small blind bet is: %.2f%s\n%s%sThe Big Blind is: %.2f%s\n" bold
