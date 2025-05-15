@@ -657,6 +657,94 @@ let buckets_tests =
              (fun () -> ignore (hand_bucket_of_index 200)) );
        ]
 
+let solver_tests =
+  "Solver JSON-based suite"
+  >::: [
+         ( "key_of_cards formats suited hands with hi-lo order" >:: fun _ ->
+           let key = key_of_cards [ (Queen, Hearts); (King, Hearts) ] in
+           assert_equal "KQs" key ~printer:Fun.id );
+         ( "key_of_cards formats offsuit hands with hi-lo order" >:: fun _ ->
+           let key = key_of_cards [ (Four, Clubs); (Ten, Spades) ] in
+           assert_equal "T4o" key ~printer:Fun.id );
+         ( "init_ranges loads JSON files correctly" >:: fun _ ->
+           init_ranges "../data/test_ip_ranges.json"
+             "../data/test_oop_ranges.json";
+           let r = Nlh.Solver.get_ranges () in
+           assert_equal 0.92
+             (Nlh.Solver.StringMap.find "AA" r.ip)
+             ~printer:string_of_float;
+           assert_equal 0.88
+             (Nlh.Solver.StringMap.find "KK" r.ip)
+             ~printer:string_of_float;
+           assert_equal 0.0
+             (Nlh.Solver.StringMap.find "AA" r.oop)
+             ~printer:string_of_float;
+           assert_equal 0.0
+             (Nlh.Solver.StringMap.find "KK" r.oop)
+             ~printer:string_of_float );
+         ( "output_decision should use the IP table when in position"
+         >:: fun _ ->
+           init_ranges "../data/test_ip_ranges.json"
+             "../data/test_oop_ranges.json";
+           let gs = Nlh.GameState.create "Retep" 100.0 1.0 in
+           let decision = output_decision gs [ (Ace, Spades); (Ace, Hearts) ] in
+           assert_equal true decision ~printer:string_of_bool );
+         ( "output_decision should use the OOP table when out of position"
+         >:: fun _ ->
+           init_ranges "../data/test_ip_ranges.json"
+             "../data/test_oop_ranges.json";
+           let gs =
+             Nlh.GameState.create "Retep" 100.0 1.0
+             |> Nlh.GameState.update_player
+           in
+           let decision = output_decision gs [ (Ace, Spades); (Ace, Hearts) ] in
+           assert_equal false decision ~printer:string_of_bool );
+       ]
+
+let equilibrium_tests =
+  "Equilibrium basic testing suite"
+  >::: [
+         ( "save_eq_to_json and load_eq_from_json should have the same length \
+            and the same contents"
+         >:: fun _ ->
+           let sample = [| [| 1.0; 0.5 |]; [| 0.5; 0.0 |] |] in
+           let fn = "../data/test_eq_matrix.json" in
+           Nlh.Equilibrium.Equilibrium.save_eq_to_json fn sample;
+           let loaded = Nlh.Equilibrium.Equilibrium.load_eq_from_json fn in
+           assert_equal (Array.length sample) (Array.length loaded)
+             ~printer:string_of_int;
+           Array.iteri
+             (fun i row ->
+               assert_equal
+                 (Array.to_list sample.(i))
+                 (Array.to_list row)
+                 ~cmp:(fun l1 l2 -> l1 = l2)
+                 ~printer:(fun lst ->
+                   String.concat ";" (List.map string_of_float lst)))
+             loaded );
+         ( "load_eq_from_json on an invalid JSON should raise an error"
+         >:: fun _ ->
+           let f = "../data/test_invalid_matrix.json" in
+           assert_raises (Failure "Invalid equity matrix file") (fun () ->
+               ignore (Nlh.Equilibrium.Equilibrium.load_eq_from_json f)) );
+         ( "compute_ranges on real equity matrix returns expected shape and \
+            bounds"
+         >:: fun _ ->
+           let eq = load_eq_from_json "../data/equity_matrix.json" in
+           let sb, bb =
+             Nlh.Equilibrium.Equilibrium.compute_ranges 0.6 0.4 10. eq
+           in
+           let n = Array.length bucket_list in
+           assert_equal n (Array.length sb) ~printer:string_of_int;
+           assert_equal n (Array.length bb) ~printer:string_of_int;
+           Array.iter
+             (fun x -> assert_bool "sb in [0,1]" (x >= 0.0 && x <= 1.0))
+             sb;
+           Array.iter
+             (fun x -> assert_bool "bb in [0,1]" (x >= 0.0 && x <= 1.0))
+             bb );
+       ]
+
 let _ =
   let open OUnit2 in
   run_test_tt_main
@@ -670,4 +758,6 @@ let _ =
            gameState_tests;
            equity_tests;
            buckets_tests;
+           solver_tests;
+           equilibrium_tests;
          ])
