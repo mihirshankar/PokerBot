@@ -106,6 +106,15 @@ module Equilibrium = struct
       output_string oc with_nl;
       close_out oc
     in
+    let write_txt file arr =
+      let oc = open_out file in
+      Array.iteri
+        (fun idx value ->
+          let label = hand_bucket_of_index idx in
+          Printf.fprintf oc "%s:%.4f," label value)
+        arr;
+      close_out oc
+    in
     let to_assoc arr =
       Array.mapi (fun idx v -> (hand_bucket_of_index idx, `Float v)) arr
       |> Array.to_list
@@ -113,6 +122,8 @@ module Equilibrium = struct
     write_json_with_newlines "data/ip_ranges.json" (`Assoc (to_assoc sb_ranges));
     write_json_with_newlines "data/oop_ranges.json"
       (`Assoc (to_assoc bb_ranges));
+    write_txt "data/ip_ranges.txt" sb_ranges;
+    write_txt "data/oop_ranges.txt" bb_ranges;
 
     (* Build strategy arrays *)
     let sb_strat = Array.map (fun p -> [| 1.0 -. p; p |]) sb_ranges in
