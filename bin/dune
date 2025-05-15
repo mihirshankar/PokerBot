@@ -3,3 +3,11 @@
  (name main)
  (libraries nlh unix ANSITerminal)
  )
+(executable
+ (name equity_runner)
+ (modules equity_runner)
+ (libraries nlh))
+ (executable
+  (name infrastructure_checker)
+  (modules infrastructure_checker)
+  (libraries nlh))

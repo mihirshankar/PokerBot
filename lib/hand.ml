@@ -107,18 +107,21 @@ let check_one_pair total =
 
 let check_two_pair total =
   let sorted_ranks = sort_ranks total in
-  let rec find_two_pairs r =
-    match r with
-    | [] -> None
+  let rec aux = function
     | x :: y :: t when x = y -> (
         match find_pair t with
-        | Some (pair2, t2) -> Some ([ x; pair2 ] @ take 1 (List.rev t2))
+        | Some (pair2, t2) ->
+            let kicker =
+              match t2 with
+              | k :: _ -> k
+              | [] -> 0
+            in
+            Some [ x; pair2; kicker ]
         | None -> None)
-    | _ :: t -> find_two_pairs t
+    | _ :: t -> aux t
+    | [] -> None
   in
-  match find_two_pairs sorted_ranks with
-  | Some pairs -> Some pairs
-  | None -> None
+  aux sorted_ranks
 
 let check_three_kind total =
   let sorted_ranks = sort_ranks total in
@@ -135,8 +138,7 @@ let check_three_kind total =
 let check_straight total =
   let ranks = List.map rank_value total in
   let ranks =
-    if List.exists (fun x -> x = 14) ranks then 1 :: ranks
-    else ranks (*handle the low ace*)
+    if List.exists (fun x -> x = 14) ranks then 1 :: ranks else ranks
   in
   let sorted_ranks =
     List.sort (fun a b -> Int.compare b a) (List.sort_uniq Int.compare ranks)
@@ -151,75 +153,99 @@ let check_straight total =
   find_straight sorted_ranks
 
 let check_flush total =
-  let grouped_by_suit =
+  let suit_groups =
     List.fold_left
       (fun acc card ->
-        let suit = get_suit card in
-        let rank = rank_value card in
-        match List.assoc_opt suit acc with
-        | Some ranks -> (suit, rank :: ranks) :: List.remove_assoc suit acc
-        | None -> (suit, [ rank ]) :: acc)
+        let s = get_suit card in
+        let group =
+          match List.assoc_opt s acc with
+          | Some cs -> card :: cs
+          | None -> [ card ]
+        in
+        (s, group) :: List.remove_assoc s acc)
       [] total
   in
-
-  let find_flush =
-    List.fold_left
-      (fun acc (suit, ranks) ->
-        if List.length ranks >= 5 then
-          let sorted_ranks =
-            List.sort Int.compare ranks |> List.rev |> take 5
-          in
-          Some sorted_ranks
-        else acc)
-      None grouped_by_suit
-  in
-
-  find_flush
+  match List.find_opt (fun (_s, cs) -> List.length cs >= 5) suit_groups with
+  | None -> None
+  | Some (_s, cs) ->
+      let ranks =
+        cs |> List.map rank_value |> List.sort Int.compare |> List.rev |> take 5
+      in
+      Some ranks
 
 let check_full_house total =
-  let sorted_ranks = sort_ranks total in
-  let rec find_triple r =
-    match r with
-    | x :: y :: z :: t when x = y && y = z -> Some (x, t)
+  let sorted =
+    total |> List.map rank_value |> List.sort Int.compare |> List.rev
+  in
+  let rec find_triple = function
+    | x :: y :: z :: _ when x = y && y = z -> Some x
     | _ :: t -> find_triple t
     | [] -> None
   in
-  match find_triple sorted_ranks with
-  | Some (triple, remaining) -> (
-      match find_pair remaining with
-      | Some (pair, _) -> Some [ triple; pair ]
-      | None -> None)
+  match find_triple sorted with
   | None -> None
+  | Some triple_rank -> (
+      let rec remove_n n = function
+        | [] -> []
+        | x :: xs when x = triple_rank && n > 0 -> remove_n (n - 1) xs
+        | x :: xs -> x :: remove_n n xs
+      in
+      let leftovers = remove_n 3 sorted in
+      let rec find_pair_in = function
+        | a :: b :: _ when a = b -> Some a
+        | _ :: t -> find_pair_in t
+        | [] -> None
+      in
+      match find_pair_in leftovers with
+      | Some pair_rank -> Some [ triple_rank; pair_rank ]
+      | None -> None)
 
 let check_four_kind total =
-  let ranks = List.map rank_value total in
-  let sorted_ranks = List.sort (fun a b -> Int.compare b a) ranks in
-  let rec find_four_kind r =
-    match r with
-    | x :: y :: z :: w :: t when x = y && y = z && z = w -> Some (x, t)
-    | _ :: t -> find_four_kind t
+  let sorted =
+    total |> List.map rank_value |> List.sort Int.compare |> List.rev
+  in
+
+  let rec find_quad = function
+    | x :: y :: z :: w :: _ when x = y && y = z && z = w -> Some x
+    | _ :: t -> find_quad t
     | [] -> None
   in
-  match find_four_kind sorted_ranks with
-  | Some (four_kind, t) -> Some (four_kind :: take 1 t)
+
+  match find_quad sorted with
   | None -> None
+  | Some quad_rank -> (
+      let kicker_candidates = sorted |> List.filter (fun v -> v <> quad_rank) in
+      match kicker_candidates with
+      | k :: _ -> Some [ quad_rank; k ]
+      | [] -> Some [ quad_rank ])
 
 let check_straight_flush total =
-  match check_flush total with
-  | Some flush_ranks ->
-      let flush_cards =
-        List.filter (fun card -> List.mem (rank_value card) flush_ranks) total
-      in
-      check_straight flush_cards
-  | None -> None
+  let suit_groups =
+    List.fold_left
+      (fun acc card ->
+        let s = get_suit card in
+        let group =
+          match List.assoc_opt s acc with
+          | Some cs -> card :: cs
+          | None -> [ card ]
+        in
+        (s, group) :: List.remove_assoc s acc)
+      [] total
+  in
+  let rec find_sf = function
+    | (_s, cs) :: t when List.length cs >= 5 -> (
+        match check_straight cs with
+        | Some strength -> Some strength
+        | None -> find_sf t)
+    | _ :: t -> find_sf t
+    | [] -> None
+  in
+  find_sf suit_groups
 
 let check_royal_flush total =
-  match check_flush total with
-  | Some ranks ->
-      let broadway = [ 14; 13; 12; 11; 10 ] in
-      if List.for_all (fun v -> List.mem v ranks) broadway then Some [ 14 ]
-      else None
-  | None -> None
+  match check_straight_flush total with
+  | Some [ 14 ] -> Some [ 14 ]
+  | _ -> None
 
 let calculate_hand board hole =
   let total = board @ hole in

@@ -440,6 +440,8 @@ let gameState_tests =
            assert_equal 0.0 updated_gs.pot_size ~printer:string_of_float );
        ]
 
+let equity_tests = "Equity calculator testing suite" >::: []
+
 let _ =
   let open OUnit2 in
   run_test_tt_main
