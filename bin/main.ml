@@ -26,6 +26,10 @@ let card_top = "+----+"
 
 let card_box = [| "┌─────┐"; "│     │"; "│     │"; "└─────┘" |]
 
+
+(** [display_equity player_cards bot_cards deck] calculates and displays the exact
+    equity percentages for both players and potential ties based on their hole cards
+    and the remaining deck. *)
 let display_equity (player_cards : card list) (bot_cards : card list)
     (deck : card list) : unit =
   let pair_from_list = function
@@ -41,10 +45,8 @@ let display_equity (player_cards : card list) (bot_cards : card list)
       deck
   in
 
-  (* exact equity *)
   let eq = equity_exact player_hole bot_hole reduced_deck in
 
-  (* pretty print *)
   Printf.printf
     "\nHero equity: %.2f%%   |   Villain equity: %.2f%%   |   Tie: %.2f%%\n"
     (fst (fst eq) *. 100.0)
@@ -52,19 +54,26 @@ let display_equity (player_cards : card list) (bot_cards : card list)
     (snd eq *. 100.0);
   flush stdout
 
+(** [clear_screen ()] clears the terminal screen by using ANSI escape sequences. *)
 let clear_screen () =
   Printf.printf "\027[2J";
   Printf.printf "\027[H";
   flush stdout
 
+(** [print_at_position x y str] prints the string [str] at the position specified
+    by coordinates [x] and [y] on the terminal screen. *)
 let print_at_position x y str =
   Printf.printf "\027[%d;%dH%s" y x str;
   flush stdout
 
+(** [deal_single_card x y] displays a card outline at the position specified by
+    coordinates [x] and [y] with a small animation delay. *)
 let deal_single_card x y =
   Array.iteri (fun i line -> print_at_position x (y + i) line) card_box;
   Unix.sleepf 0.5
 
+(** [deal_multiple_cards num_cards] creates an animation of dealing [num_cards]
+    cards across the screen with visual feedback to the user. *)
 let deal_multiple_cards num_cards =
   clear_screen ();
   Printf.printf "%s%sDealing cards...%s\n" bold cyan reset;
@@ -77,12 +86,15 @@ let deal_multiple_cards num_cards =
   clear_screen ();
   Printf.printf "\n"
 
+(** [calc_buy_in total_bankroll big_blind] calculates the standard buy-in amount
+    (100 big blinds) and the number of buy-ins the player can afford with their
+    total bankroll. Returns the buy-in amount. *)
 let calc_buy_in total_bankroll big_blind =
   let buy_in = 100 * big_blind in
-  let num_buy_ins = total_bankroll / buy_in in
-  Printf.printf "%sBuy-in (100 BB): %d%s\n" yellow buy_in reset;
-  Printf.printf "%sYou can afford %d full buy-ins.%s\n" green num_buy_ins reset;
-  buy_in
+    let num_buy_ins = total_bankroll / buy_in in
+    Printf.printf "%sBuy-in (100 BB): %d%s\n" yellow buy_in reset;
+    Printf.printf "%sYou can afford %d full buy-ins.%s\n" green num_buy_ins reset;
+    buy_in
 
 (** [decide_bankroll ()] asks the user to choose a bankroll between 50,000 and
     300,000. *)
@@ -143,6 +155,10 @@ let print_start_screen () =
   Printf.printf "%s%s%s\n\n" bold box_bottom reset;
   Printf.printf "%s%sPlease enter your name:%s " bold cyan reset
 
+(** [continue_loop game] handles the flow of the poker game after each hand,
+    asking if the player wants to continue, handling bankroll updates, dealing new
+    cards, and processing player actions. Returns a recursive call to itself with
+    the updated game state for the next hand. *)
 let rec continue_loop game =
   Printf.printf "\n%s%sWould you like to continue the game? Enter(Y/N): %s" bold
     cyan reset;
