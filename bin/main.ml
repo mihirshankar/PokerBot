@@ -3,6 +3,7 @@ open Nlh.Deck
 open Nlh.GameState
 open Nlh.Hand
 open Nlh.Solver
+open Nlh.Equity
 
 let reset = "\027[0m"
 let bold = "\027[1m"
@@ -26,8 +27,33 @@ let card_box = [| "┌─────┐"; "│     │"; "│     │"; "└─
 
 (* Function to display equity and hand information when both players go
    all-in *)
-let display_equity player_cards bot_cards board_cards =
-  Printf.printf "FILL IN WITH EQUITY"
+
+let display_equity (player_cards : card list) (bot_cards : card list)
+    (deck : card list) (* adjust type if your Deck.t alias differs *) : unit =
+  (* 1 ▸ scrub the deck of already-dealt hole cards *)
+  (* helper: turn a two-element list into a tuple *)
+  let pair_from_list = function
+    | [ c1; c2 ] -> (c1, c2)
+    | _ -> invalid_arg "Hole-card list must contain exactly two cards"
+  in
+  let player_hole = pair_from_list player_cards in
+  let bot_hole = pair_from_list bot_cards in
+
+  (* scrub deck of dealt cards *)
+  let reduced_deck =
+    List.filter
+      (fun c -> not (List.mem c player_cards || List.mem c bot_cards))
+      deck
+  in
+
+  (* exact equity *)
+  let hero_eq = equity_exact player_hole bot_hole reduced_deck in
+  let villain_eq = 1.0 -. hero_eq in
+
+  (* pretty print *)
+  Printf.printf "\nHero equity: %.2f%%   |   Villain equity: %.2f%%\n"
+    (hero_eq *. 100.0) (villain_eq *. 100.0);
+  flush stdout
 
 let clear_screen () =
   Printf.printf "\027[2J";
@@ -255,7 +281,7 @@ let rec continue_loop game =
         white joined reset;
 
       (* Display equity information using our new function *)
-      display_equity player_cards bot_cards board;
+      display_equity player_cards bot_cards deck;
 
       let bot_hand = Nlh.Hand.calculate_hand board bot_cards in
       let bot_hand =

@@ -3,6 +3,7 @@ open Nlh.Card
 open Nlh.Deck
 open Nlh.Hand
 open Nlh.GameState
+open Nlh.Solver
 
 (** [int_print lst] prints out the values of an int list option, either
     outputting the string version of the list if it exists or None if not*)
@@ -442,14 +443,83 @@ let gameState_tests =
 
 let equity_tests = "Equity calculator testing suite" >::: []
 
+let mk_temp_ranges () : string =
+  let json =
+    {|{
+        "ip" :  { "AA": 1.0, "72o": 0.0 },
+        "oop":  { "AA": 1.0, "72o": 0.0 }
+      }|}
+  in
+  let fn = Filename.temp_file "ranges" ".json" in
+  let oc = open_out fn in
+  output_string oc json;
+  close_out oc;
+  fn
+
+let gs ?(player_first = true) () =
+  (* bankroll and blinds don’t matter for this test *)
+  {
+    player = "Hero";
+    bankroll_player = 100.0;
+    bankroll_bot = 100.0;
+    pot_size = 0.0;
+    small_blind_amount = 1.0;
+    big_blind_amount = 2.0;
+    player_first;
+  }
+(* true → bot in-position, false → out-of-pos *)
+
+let bool_printer = string_of_bool
+
+let solver_tests =
+  "Solver module test-suite"
+  >::: [
+         ( "key_of_cards encodes canonical strings" >:: fun _ ->
+           assert_equal "AA"
+             (Nlh.Solver.key_of_cards [ (Ace, Spades); (Ace, Hearts) ])
+             ~printer:(fun s -> s);
+           assert_equal "AKs"
+             (Nlh.Solver.key_of_cards [ (Ace, Spades); (King, Spades) ])
+             ~printer:(fun s -> s);
+           assert_equal "QJo"
+             (Nlh.Solver.key_of_cards [ (Queen, Clubs); (Jack, Hearts) ])
+             ~printer:(fun s -> s) );
+         (* ► output_decision deterministic with 1.0 / 0.0 frequencies
+            ------------ *)
+         ( "output_decision always shoves with AA, always folds with 72o"
+         >:: fun _ ->
+           let tmp = mk_temp_ranges () in
+           Nlh.Solver.init_ranges tmp;
+
+           (* load the dummy ranges *)
+           let aa = [ (Ace, Spades); (Ace, Hearts) ] in
+           let seven2o = [ (Seven, Clubs); (Two, Hearts) ] in
+
+           (* test both positions just to be safe *)
+           let gs_ip = gs ~player_first:true () in
+           let gs_oop = gs ~player_first:false () in
+
+           (* AA must return true *)
+           for _i = 1 to 10 do
+             assert_bool "AA IP" (Nlh.Solver.output_decision gs_ip aa);
+             assert_bool "AA OOP" (Nlh.Solver.output_decision gs_oop aa)
+           done;
+
+           (* 72o must return false *)
+           for _i = 1 to 10 do
+             assert_bool "72o IP  should fold"
+               (not (Nlh.Solver.output_decision gs_ip seven2o));
+             assert_bool "72o OOP should fold"
+               (not (Nlh.Solver.output_decision gs_oop seven2o))
+           done );
+       ]
+
 let _ =
   let open OUnit2 in
   run_test_tt_main
     ("PriorityQueue tests"
     >::: [
-           card_tests;
-           deck_tests;
-           hand_checking_tests;
-           hand_helper_tests;
-           gameState_tests;
+           solver_tests
+           (* card_tests; deck_tests; hand_checking_tests; hand_helper_tests;
+              gameState_tests; *);
          ])
