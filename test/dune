@@ -1,4 +1,5 @@
 (test
  (name test_nlh)
  (libraries ounit2 nlh qcheck)
+ (libraries ounit2 nlh yojson)
  (deps (glob_files_rec ../data/*))) 

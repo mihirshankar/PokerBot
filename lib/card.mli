@@ -42,8 +42,8 @@ val of_string : string -> card
 *)
 
 val compare : card -> card -> int
-(** [compare card1 card2] compares two cards by rank. Returns a positive integer
-    if [card1] is stronger, negative if [card2] is stronger, and 0 if equal *)
+(** [compare c1 c2] returns a positive integer if [c1] has higher rank than
+    [c2], negative if lower, and 0 if equal. Suits are ignored. *)
 
 val rank_to_string : rank -> string
 (** [rank_to_string r] returns the one-character abbreviation of a rank, e.g.,

@@ -3,6 +3,7 @@ open Nlh.Deck
 open Nlh.GameState
 open Nlh.Hand
 open Nlh.Solver
+open Nlh.Equity
 
 let reset = "\027[0m"
 let bold = "\027[1m"
@@ -24,10 +25,31 @@ let card_top = "+----+"
 
 let card_box = [| "┌─────┐"; "│     │"; "│     │"; "└─────┘" |]
 
-(* Function to display equity and hand information when both players go
-   all-in *)
-let display_equity player_cards bot_cards board_cards =
-  Printf.printf "FILL IN WITH EQUITY"
+let display_equity (player_cards : card list) (bot_cards : card list)
+    (deck : card list) : unit =
+  let pair_from_list = function
+    | [ c1; c2 ] -> (c1, c2)
+    | _ -> invalid_arg "Hole-card list must contain exactly two cards"
+  in
+  let player_hole = pair_from_list player_cards in
+  let bot_hole = pair_from_list bot_cards in
+
+  let reduced_deck =
+    List.filter
+      (fun c -> not (List.mem c player_cards || List.mem c bot_cards))
+      deck
+  in
+
+  (* exact equity *)
+  let eq = equity_exact player_hole bot_hole reduced_deck in
+
+  (* pretty print *)
+  Printf.printf
+    "\nHero equity: %.2f%%   |   Villain equity: %.2f%%   |   Tie: %.2f%%\n"
+    (fst (fst eq) *. 100.0)
+    (snd (fst eq) *. 100.0)
+    (snd eq *. 100.0);
+  flush stdout
 
 let clear_screen () =
   Printf.printf "\027[2J";
@@ -61,6 +83,65 @@ let calc_buy_in total_bankroll big_blind =
   Printf.printf "%sYou can afford %d full buy-ins.%s\n" green num_buy_ins reset;
   buy_in
 
+(** [decide_bankroll ()] asks the user to choose a bankroll between 50,000 and
+    300,000. *)
+let rec decide_bankroll () =
+  try
+    let input = float_of_string (read_line ()) in
+    if input >= 50000. && input <= 300000. then input
+    else (
+      Printf.printf
+        "%sPlease enter a bankroll number between 50,000 - 300,000.%s: " red
+        reset;
+      decide_bankroll ())
+  with Failure _ ->
+    Printf.printf
+      "%sValue is not a number. (Do not add any commas) Please enter a value \
+       again:%s "
+      red reset;
+    decide_bankroll ()
+
+(** [get_user_input ()] prompts the user for 'all' or 'fold' and returns a
+    boolean. *)
+let rec get_user_input () =
+  Printf.printf
+    "\n%s%sDo you want to go All-in or Fold? (Enter: 'all' or 'fold')%s: " bold
+    yellow reset;
+  let action = read_line () |> String.lowercase_ascii in
+  match action with
+  | "all" -> true
+  | "fold" -> false
+  | _ ->
+      Printf.printf "%sInvalid action. Please type 'all' or 'fold'.%s " red
+        reset;
+      get_user_input ()
+
+(** [decide_small_blind max_bb] asks user to enter a small blind between 1 and
+    [max_bb]. *)
+let rec decide_small_blind max_bb =
+  try
+    let input = float_of_string (read_line ()) in
+    if input > 0. && input <= max_bb then input
+    else (
+      Printf.printf "%sPlease enter a Small Blind amount between 1 - %.2f.%s\n"
+        red max_bb reset;
+      decide_small_blind max_bb)
+  with Failure _ ->
+    Printf.printf
+      "%sValue is not a number. (Do not add any commas) Please enter a value \
+       again:%s "
+      red reset;
+    decide_small_blind max_bb
+
+(** [print_start_screen ()] displays the welcome and game rule screen. *)
+let print_start_screen () =
+  Printf.printf "%s%s%s\n" bold box_top reset;
+  Printf.printf
+    "%s%s         WELCOME TO NO LIMIT TEXAS HOLD'EM POKER         %s\n" bg_blue
+    white reset;
+  Printf.printf "%s%s%s\n\n" bold box_bottom reset;
+  Printf.printf "%s%sPlease enter your name:%s " bold cyan reset
+
 let rec continue_loop game =
   Printf.printf "\n%s%sWould you like to continue the game? Enter(Y/N): %s" bold
     cyan reset;
@@ -78,7 +159,8 @@ let rec continue_loop game =
   in
   if not cond then (
     Printf.printf
-      "%s%sThank you for playing poker.%s\nYour total take away is: %s%s$%.2f%s"
+      "%s%sThank you for playing poker.%s\n\
+       Your total take away is: %s%s$%.2f%s\n"
       bold red reset bold green game.bankroll_player reset;
     exit 0)
   else if game.bankroll_player <= 0. then (
@@ -119,7 +201,7 @@ let rec continue_loop game =
 
   Printf.printf "\n%s" box_top;
   Printf.printf "\n%sYour current bankroll is: %s%.2f%s" bold green
-    game.bankroll_player reset;
+    updated_game.bankroll_player reset;
   Printf.printf "\n%sYour current stack is: %s%.2f%s\n" bold yellow player_stack
     reset;
 
@@ -234,8 +316,6 @@ let rec continue_loop game =
         Nlh.GameState.update_pot updated_game
           (updated_game.pot_size +. bot_stack +. player_stack)
       in
-      let player_stack = 0. in
-      let bot_stack = 0. in
 
       Printf.printf
         "\n\
@@ -257,7 +337,7 @@ let rec continue_loop game =
         white joined reset;
 
       (* Display equity information using our new function *)
-      display_equity player_cards bot_cards board;
+      display_equity player_cards bot_cards deck;
 
       let bot_hand = Nlh.Hand.calculate_hand board bot_cards in
       let bot_hand =
@@ -292,18 +372,17 @@ let rec continue_loop game =
         Printf.printf "%s%s%sThe Bot won the round!%s\n" bold bg_red white reset;
         Printf.printf "%sYou lost: %s$%.2f%s" bold green updated_game.pot_size
           reset;
-        let bot_stack =
-          bot_stack +. updated_game.pot_size +. game.bankroll_bot
+        let delta_bot = updated_game.pot_size in
+        let delta_player = 0.0 in
+
+        let cleared = Nlh.GameState.update_pot updated_game 0.0 in
+        let interim_state =
+          Nlh.GameState.update_player_bankroll cleared false delta_player
         in
-        let pre_final = Nlh.GameState.update_pot updated_game 0. in
         let final_state =
-          Nlh.GameState.update_player_bankroll
-            (Nlh.GameState.update_player_bankroll pre_final false
-               (player_stack +. game.bankroll_player))
-            true bot_stack
+          Nlh.GameState.update_player_bankroll interim_state true delta_bot
         in
-        let final_state = Nlh.GameState.update_player final_state in
-        continue_loop final_state
+        continue_loop (Nlh.GameState.update_player final_state)
       end
       else if compare < 0 then begin
         let player_string =
@@ -321,18 +400,38 @@ let rec continue_loop game =
         Printf.printf "%s%s%sYou won the round!%s\n" bold bg_green white reset;
         Printf.printf "%sYou won: %s$%.2f%s" bold green updated_game.pot_size
           reset;
-        let player_stack =
-          bot_stack +. updated_game.pot_size +. game.bankroll_player
+        let delta_player = updated_game.pot_size in
+        (* player gets the pot *)
+        let delta_bot = 0.0 in
+        (* bot gets nothing *)
+
+        let cleared = Nlh.GameState.update_pot updated_game 0.0 in
+        let interim_state =
+          Nlh.GameState.update_player_bankroll cleared false delta_player
         in
-        let pre_final = Nlh.GameState.update_pot updated_game 0. in
+        let final_state =
+          Nlh.GameState.update_player_bankroll interim_state true delta_bot
+        in
+
+        continue_loop (Nlh.GameState.update_player final_state)
+      end
+      else if compare = 0 then begin
+        Printf.printf
+          "\n%s%sIt's a split pot! (Everybody loves a chop pot!) %s\n" bold cyan
+          reset;
+        let half_pot = updated_game.pot_size /. 2.0 in
+        let remainder = updated_game.pot_size -. (half_pot *. 2.0) in
+        let bot_add = half_pot in
+        let player_add =
+          if remainder > 0.0 then half_pot +. remainder else half_pot
+        in
+        let cleared = Nlh.GameState.update_pot updated_game 0.0 in
         let final_state =
           Nlh.GameState.update_player_bankroll
-            (Nlh.GameState.update_player_bankroll pre_final false
-               (player_stack +. game.bankroll_player))
-            true bot_stack
+            (Nlh.GameState.update_player_bankroll cleared false player_add)
+            true bot_add
         in
-        let final_state = Nlh.GameState.update_player final_state in
-        continue_loop final_state
+        continue_loop (Nlh.GameState.update_player final_state)
       end
       else if compare = 0 then begin
         Printf.printf
@@ -357,14 +456,7 @@ let rec continue_loop game =
       end
 
 let rec main_loop () =
-  Printf.printf "%s%s%s\n" bold box_top reset;
-  Printf.printf
-    "%s%s         WELCOME TO NO LIMIT TEXAS HOLD'EM POKER         %s\n" bg_blue
-    white reset;
-  Printf.printf "%s%s%s\n\n" bold box_bottom reset;
-
-  Printf.printf "%s%sPlease enter your name:%s " bold cyan reset;
-
+  print_start_screen ();
   let player = read_line () in
 
   Printf.printf
@@ -377,53 +469,16 @@ let rec main_loop () =
      300,000:%s "
     bold yellow reset bold green reset;
 
-  let rec decide_bankroll () =
-    try
-      let user_input = float_of_string (read_line ()) in
-      if user_input >= 50000. && user_input <= 300000. then user_input
-      else (
-        Printf.printf
-          "%sPlease enter a bankroll number between 50,000 - 300,000.%s: " red
-          reset;
-        decide_bankroll ())
-    with Failure _ ->
-      Printf.printf
-        "%sValue is not a number. (Do not add any commas) Please enter a value \
-         again:%s "
-        red reset;
-      decide_bankroll ()
-  in
-
   let user_bankroll = decide_bankroll () in
 
   Printf.printf
     "%sYour bankroll is: %s%.2f%s\n\
      %sThe all-in amount is 100 × big blind.%s\n\
-     %sEnter an amount to decide the small blind between 1 and %.2f (This is \
-     big blind / 2):%s "
+     %sEnter an amount to decide the small blind between 1 and %.2f:%s "
     bold green user_bankroll reset yellow reset bold (user_bankroll /. 200.)
     reset;
 
-  let small_blind =
-    let rec decide_small_blind () =
-      try
-        let user_input = float_of_string (read_line ()) in
-        if user_input > 0. && user_input <= user_bankroll /. 200. then
-          user_input
-        else (
-          Printf.printf
-            "%sPlease enter a Small Blind amount between 1 - %.2f.%s\n" red
-            (user_bankroll /. 200.) reset;
-          decide_small_blind ())
-      with Failure _ ->
-        Printf.printf
-          "%sValue is not a number. (Do not add any commas) Please enter a \
-           value again:%s "
-          red reset;
-        decide_small_blind ()
-    in
-    decide_small_blind ()
-  in
+  let small_blind = decide_small_blind (user_bankroll /. 200.) in
 
   Printf.printf
     "%s%sYour small blind bet is: %.2f%s\n%s%sThe Big Blind is: %.2f%s\n" bold
@@ -439,4 +494,5 @@ let rec main_loop () =
 
 let () =
   Random.self_init ();
+  Nlh.Solver.init_ranges "data/ip_ranges.json" "data/oop_ranges.json";
   main_loop ()

@@ -3,3 +3,7 @@
  (name main)
  (libraries nlh unix ANSITerminal)
  )
+(executable
+ (name nash_exec)
+ (modules nash_exec)
+ (libraries nlh yojson))

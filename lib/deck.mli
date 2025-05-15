@@ -10,11 +10,11 @@ val shuffle : deck -> deck
 
 val draw : deck -> int -> Card.card list * deck
 (** [draw deck n] removes [n] cards from the top of [deck] and returns them
-    along with the updated deck. If there are fewer than [n] cards in the deck,
-    all remaining cards are drawn *)
+    along with the updated deck. If [n] exceeds the number of cards in [deck],
+    all remaining cards are drawn and the rest is empty. *)
 
 val card_count : deck -> int
 (** [card_count deck] returns the number of cards remaining in [deck] *)
 
 val is_empty : deck -> bool
-(** [is_empty deck] checks if [deck] is empty *)
+(** [is_empty deck] returns [true] if [deck] has no cards, [false] otherwise *)
