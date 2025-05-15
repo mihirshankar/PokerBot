@@ -16,9 +16,10 @@ val key_of_cards : Card.card list -> string
     Requires: [hole_cards] contains exactly two distinct cards. *)
 
 val output_decision : GameState.state -> Card.card list -> bool
-(** [output_decision state hole_cards] returns [true] when the solver chooses to
-    shove (all-in) and [false] when it folds.
+(** [output_decision state hole_cards] returns [true] if the solver chooses to
+    shove (all-in), and [false] if it folds.
 
-    • If the hand key is not present in the loaded ranges, the default frequency
-    is [0.0] (always fold). • [init_ranges] must have been called, either
-    explicitly or by the solver’s automatic initialisation. *)
+    - If the hand key is not found in the range table, the default frequency is
+      [0.0].
+    - Requires: [init_ranges] must have been called beforehand, either
+      explicitly or via automatic initialization on first call. *)
