@@ -476,10 +476,10 @@ let rec main_loop () =
     "%sYour bankroll is: %s%.2f%s\n\
      %sThe all-in amount is 100 × big blind.%s\n\
      %sEnter an amount to decide the small blind between 1 and %.2f:%s "
-    bold green user_bankroll reset yellow reset bold (user_bankroll /. 200.)
+    bold green user_bankroll reset yellow reset bold (user_bankroll /. 100. /. 200.)
     reset;
 
-  let small_blind = decide_small_blind (user_bankroll /. 200.) in
+  let small_blind = decide_small_blind (user_bankroll /. 100. /. 200.) in
 
   Printf.printf
     "%s%sYour small blind bet is: %.2f%s\n%s%sThe Big Blind is: %.2f%s\n" bold
