@@ -100,10 +100,25 @@ let check_high_card total =
   if List.length sorted_ranks >= 5 then Some (take 5 sorted_ranks) else None
 
 let check_one_pair total =
-  let sorted_ranks = sort_ranks total in
-  match find_pair sorted_ranks with
-  | Some (pair, t) -> Some (pair :: take 3 t)
+  let sorted =
+    total |> List.map rank_value |> List.sort Int.compare |> List.rev
+  in
+  let rec find_pair_rank = function
+    | x :: y :: _ when x = y -> Some x
+    | _ :: t -> find_pair_rank t
+    | [] -> None
+  in
+  match find_pair_rank sorted with
   | None -> None
+  | Some p ->
+      let rec remove_n v n = function
+        | [] -> []
+        | x :: xs when x = v && n > 0 -> remove_n v (n - 1) xs
+        | x :: xs -> x :: remove_n v n xs
+      in
+      let leftovers = remove_n p 2 sorted in
+      let kickers = take 3 leftovers in
+      Some (p :: kickers)
 
 let check_two_pair total =
   let sorted_ranks = sort_ranks total in
@@ -124,16 +139,30 @@ let check_two_pair total =
   aux sorted_ranks
 
 let check_three_kind total =
-  let sorted_ranks = sort_ranks total in
-  let rec find_triple r =
-    match r with
-    | [] -> None
-    | x :: y :: z :: t when x = y && y = z -> Some (x, t)
-    | _ :: t -> find_triple t
+  let sorted =
+    total |> List.map rank_value |> List.sort Int.compare |> List.rev
   in
-  match find_triple sorted_ranks with
-  | Some (triple, t) -> Some (triple :: take 2 t)
+  let rec find_triple = function
+    | x :: y :: z :: _ when x = y && y = z -> Some x
+    | _ :: t -> find_triple t
+    | [] -> None
+  in
+  match find_triple sorted with
   | None -> None
+  | Some triple_rank ->
+      let rec remove_n v n = function
+        | [] -> []
+        | x :: xs when x = v && n > 0 -> remove_n v (n - 1) xs
+        | x :: xs -> x :: remove_n v n xs
+      in
+      let leftovers = remove_n triple_rank 3 sorted in
+      let kickers =
+        match leftovers with
+        | k1 :: k2 :: _ -> [ k1; k2 ]
+        | k1 :: [] -> [ k1 ]
+        | [] -> []
+      in
+      Some (triple_rank :: kickers)
 
 let check_straight total =
   let ranks = List.map rank_value total in

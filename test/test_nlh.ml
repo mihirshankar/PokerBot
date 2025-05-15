@@ -3,7 +3,7 @@ open Nlh.Card
 open Nlh.Deck
 open Nlh.Hand
 open Nlh.GameState
-open Nlh.Solver
+open Nlh.Equity
 
 (** [int_print lst] prints out the values of an int list option, either
     outputting the string version of the list if it exists or None if not*)
@@ -441,77 +441,106 @@ let gameState_tests =
            assert_equal 0.0 updated_gs.pot_size ~printer:string_of_float );
        ]
 
-let equity_tests = "Equity calculator testing suite" >::: []
+let prune_deck h1 h2 =
+  let d0 = Nlh.Deck.create () in
+  List.filter
+    (fun c -> c <> fst h1 && c <> snd h1 && c <> fst h2 && c <> snd h2)
+    d0
 
-let mk_temp_ranges () : string =
-  let json =
-    {|{
-        "ip" :  { "AA": 1.0, "72o": 0.0 },
-        "oop":  { "AA": 1.0, "72o": 0.0 }
-      }|}
-  in
-  let fn = Filename.temp_file "ranges" ".json" in
-  let oc = open_out fn in
-  output_string oc json;
-  close_out oc;
-  fn
+let make_test (label, (h1a, h1b), (h2a, h2b)) =
+  label >:: fun _ ->
+  let deck = prune_deck (h1a, h1b) (h2a, h2b) in
+  let eq = equity_exact (h1a, h1b) (h2a, h2b) deck in
+  let (w1, w2), t = eq in
+  Printf.printf "%s: Hero equity = %.4f\n%!" label w1;
+  let sum = w1 +. w2 +. t in
+  assert_bool
+    (Printf.sprintf "%s: sum to 1, got %.6f" label sum)
+    (abs_float (sum -. 1.0) < 1e-4)
 
-let gs ?(player_first = true) () =
-  (* bankroll and blinds don’t matter for this test *)
-  {
-    player = "Hero";
-    bankroll_player = 100.0;
-    bankroll_bot = 100.0;
-    pot_size = 0.0;
-    small_blind_amount = 1.0;
-    big_blind_amount = 2.0;
-    player_first;
-  }
-(* true → bot in-position, false → out-of-pos *)
-
-let bool_printer = string_of_bool
-
-let solver_tests =
-  "Solver module test-suite"
+let equity_tests =
+  "Equity calculator testing suite"
   >::: [
-         ( "key_of_cards encodes canonical strings" >:: fun _ ->
-           assert_equal "AA"
-             (Nlh.Solver.key_of_cards [ (Ace, Spades); (Ace, Hearts) ])
-             ~printer:(fun s -> s);
-           assert_equal "AKs"
-             (Nlh.Solver.key_of_cards [ (Ace, Spades); (King, Spades) ])
-             ~printer:(fun s -> s);
-           assert_equal "QJo"
-             (Nlh.Solver.key_of_cards [ (Queen, Clubs); (Jack, Hearts) ])
-             ~printer:(fun s -> s) );
-         (* ► output_decision deterministic with 1.0 / 0.0 frequencies
-            ------------ *)
-         ( "output_decision always shoves with AA, always folds with 72o"
-         >:: fun _ ->
-           let tmp = mk_temp_ranges () in
-           Nlh.Solver.init_ranges tmp;
-
-           (* load the dummy ranges *)
-           let aa = [ (Ace, Spades); (Ace, Hearts) ] in
-           let seven2o = [ (Seven, Clubs); (Two, Hearts) ] in
-
-           (* test both positions just to be safe *)
-           let gs_ip = gs ~player_first:true () in
-           let gs_oop = gs ~player_first:false () in
-
-           (* AA must return true *)
-           for _i = 1 to 10 do
-             assert_bool "AA IP" (Nlh.Solver.output_decision gs_ip aa);
-             assert_bool "AA OOP" (Nlh.Solver.output_decision gs_oop aa)
-           done;
-
-           (* 72o must return false *)
-           for _i = 1 to 10 do
-             assert_bool "72o IP  should fold"
-               (not (Nlh.Solver.output_decision gs_ip seven2o));
-             assert_bool "72o OOP should fold"
-               (not (Nlh.Solver.output_decision gs_oop seven2o))
-           done );
+         make_test
+           ( "AA vs KK",
+             ((Ace, Spades), (Ace, Hearts)),
+             ((King, Spades), (King, Hearts)) );
+         make_test
+           ( "AKs vs QJs",
+             ((Ace, Hearts), (King, Hearts)),
+             ((Queen, Spades), (Jack, Spades)) );
+         make_test
+           ( "TT vs 99",
+             ((Ten, Clubs), (Ten, Diamonds)),
+             ((Nine, Clubs), (Nine, Diamonds)) );
+         make_test
+           ( "76s vs 65s",
+             ((Seven, Spades), (Six, Spades)),
+             ((Six, Clubs), (Five, Clubs)) );
+         make_test
+           ( "AKo vs AQo",
+             ((Ace, Diamonds), (King, Clubs)),
+             ((Ace, Clubs), (Queen, Spades)) );
+         make_test
+           ( "A5s vs 33",
+             ((Ace, Clubs), (Five, Clubs)),
+             ((Three, Hearts), (Three, Spades)) );
+         make_test
+           ( "KTs vs JTs",
+             ((King, Hearts), (Ten, Hearts)),
+             ((Jack, Diamonds), (Ten, Diamonds)) );
+         make_test
+           ( "QJo vs KQo",
+             ((Queen, Hearts), (Jack, Hearts)),
+             ((King, Diamonds), (Queen, Diamonds)) );
+         make_test
+           ( "22 vs 33",
+             ((Two, Clubs), (Two, Diamonds)),
+             ((Three, Clubs), (Three, Diamonds)) );
+         make_test
+           ( "88 vs 77",
+             ((Eight, Spades), (Eight, Clubs)),
+             ((Seven, Hearts), (Seven, Diamonds)) );
+         make_test
+           ( "ATs vs A6s",
+             ((Ace, Spades), (Ten, Spades)),
+             ((Ace, Diamonds), (Six, Diamonds)) );
+         make_test
+           ( "ATo vs A6o",
+             ((Ace, Hearts), (Ten, Clubs)),
+             ((Ace, Clubs), (Six, Hearts)) );
+         make_test
+           ( "KJo vs QTo",
+             ((King, Spades), (Jack, Diamonds)),
+             ((Queen, Clubs), (Ten, Hearts)) );
+         make_test
+           ( "J9s vs T8s",
+             ((Jack, Hearts), (Nine, Hearts)),
+             ((Ten, Clubs), (Eight, Clubs)) );
+         make_test
+           ( "54s vs 43s",
+             ((Five, Clubs), (Four, Clubs)),
+             ((Four, Diamonds), (Three, Diamonds)) );
+         make_test
+           ( "98o vs 87o",
+             ((Nine, Diamonds), (Eight, Clubs)),
+             ((Eight, Hearts), (Seven, Spades)) );
+         make_test
+           ( "KK vs QQ",
+             ((King, Clubs), (King, Diamonds)),
+             ((Queen, Hearts), (Queen, Spades)) );
+         make_test
+           ( "QJs vs QJo",
+             ((Queen, Clubs), (Jack, Clubs)),
+             ((Queen, Hearts), (Jack, Diamonds)) );
+         make_test
+           ( "99 vs 66",
+             ((Nine, Spades), (Nine, Hearts)),
+             ((Six, Clubs), (Six, Diamonds)) );
+         make_test
+           ( "33 vs 22",
+             ((Three, Diamonds), (Three, Clubs)),
+             ((Two, Hearts), (Two, Spades)) );
        ]
 
 let _ =
@@ -519,7 +548,10 @@ let _ =
   run_test_tt_main
     ("PriorityQueue tests"
     >::: [
-           solver_tests
-           (* card_tests; deck_tests; hand_checking_tests; hand_helper_tests;
-              gameState_tests; *);
+           card_tests;
+           deck_tests;
+           hand_checking_tests;
+           hand_helper_tests;
+           gameState_tests;
+           equity_tests;
          ])
