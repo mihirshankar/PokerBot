@@ -34,7 +34,7 @@ let write_plain ~filename arr =
 (* ------------------------------------------------------------------ *)
 
 let () =
-  let oop, ip = generate_stub_ranges () in
+  let oop, ip = solve_ranges ~iters:100_000 ~eps:0.01 () in
 
   (* JSON (quoted keys, pretty) *)
   write_json ~filename:"data/oop_ranges.json" oop;
