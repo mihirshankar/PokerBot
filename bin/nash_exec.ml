@@ -1,47 +1,20 @@
-(* bin/equilibrium_stub_runner.ml *)
-
-open Nlh.Equilibrium
-open Printf
-open Sys
-
-(* ------------------------------------------------------------------ *)
-(* writers                                                             *)
-(* ------------------------------------------------------------------ *)
-
-let write_json ~filename arr =
-  let oc = open_out filename in
-  output_string oc "{\n";
-  Array.iteri
-    (fun i freq ->
-      fprintf oc "  \"%s\": %.4f%s\n" labels.(i) freq
-        (if i = Array.length arr - 1 then "" else ","))
-    arr;
-  output_string oc "}\n";
-  close_out oc
-
-(* NEW: no-spaces, no-braces, one-line *)
-let write_plain ~filename arr =
-  let oc = open_out filename in
-  Array.iteri
-    (fun i freq ->
-      fprintf oc "%s:%.4f%s" labels.(i) freq
-        (if i = Array.length arr - 1 then "" else ","))
-    arr;
-  close_out oc
-
-(* ------------------------------------------------------------------ *)
-(* main                                                                *)
-(* ------------------------------------------------------------------ *)
+open Nlh.Equilibrium.Equilibrium
+open Nlh.Buckets
 
 let () =
-  let oop, ip = solve_ranges ~iters:100_000 ~eps:0.01 () in
-
-  (* JSON (quoted keys, pretty) *)
-  write_json ~filename:"data/oop_ranges.json" oop;
-  write_json ~filename:"data/ip_ranges.json" ip;
-
-  (* Plain text: single line, no spaces/braces *)
-  write_plain ~filename:"data/oop_ranges.txt" oop;
-  write_plain ~filename:"data/ip_ranges.txt" ip;
-
-  printf "Ranges written to data/ as .json (pretty) and .txt (compact)\n"
+  Printf.eprintf ">> STARTING SOLVE <<\n%!";
+  if Array.length Sys.argv <> 3 then (
+    Printf.eprintf "Usage: %s <iterations> <log_every>\n%!" Sys.argv.(0);
+    exit 1);
+  let iterations = int_of_string Sys.argv.(1) in
+  let log_every = int_of_string Sys.argv.(2) in
+  Printf.eprintf "Running solve with %d iters, log_every=%d\n%!" iterations
+    log_every;
+  let sb_strat, bb_strat = solve ~iterations ~log_every in
+  Printf.eprintf ">> SOLVE COMPLETED <<\n%!";
+  Array.iteri
+    (fun i row ->
+      let bucket = hand_bucket_of_index i in
+      Printf.printf "%3s   SB_push=%.3f   BB_call=%.3f\n%!" bucket row.(1)
+        bb_strat.(i).(1))
+    sb_strat

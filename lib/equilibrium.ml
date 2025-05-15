@@ -1,194 +1,117 @@
-(* lib/equilibrium.ml *)
-
 open Card
 open Deck
+open Hand
 open Equity
-open Printf
-open Random
+open Buckets
 
-(* ────────────────────────────────────────────────────────── *)
-(* 1.  Hand-class grid (169 entries)                          *)
-(* ────────────────────────────────────────────────────────── *)
+module Equilibrium = struct
+  let num_hands = Array.length bucket_list
 
-type hand_class =
-  | Pair of rank
-  | Suited of rank * rank (* (high , low) *)
-  | Offs of rank * rank (* (high , low) *)
+  (* Build the Monte Carlo equity matrix with progress logging *)
+  let compute_equity_matrix () : float array array =
+    Printf.eprintf "Initializing equity matrix for %d hand buckets...\n%!"
+      num_hands;
+    let m =
+      Array.init num_hands (fun i ->
+          (* log every 10 rows to track progress *)
+          if i mod 10 = 0 then
+            Printf.eprintf "[Equity] computing row %d/%d\n%!" (i + 1) num_hands;
+          Array.init num_hands (fun j ->
+              let h1 = rep_hole_of_index i in
+              let h2 = rep_hole_of_index j in
+              let deck0 = create () in
+              let deck1 =
+                List.filter
+                  (fun c ->
+                    c <> fst h1 && c <> snd h1 && c <> fst h2 && c <> snd h2)
+                  deck0
+              in
+              let (w1, _), tie = equity_exact h1 h2 deck1 in
+              w1 +. (tie /. 2.0)))
+    in
+    Printf.eprintf "Equity matrix completed.\n%!";
+    m
 
-let ranks =
-  [
-    Ace; King; Queen; Jack; Ten; Nine; Eight; Seven; Six; Five; Four; Three; Two;
-  ]
+  let solve ~iterations ~log_every =
+    (* Defer heavy equity setup until after initial prints *)
+    let equity = compute_equity_matrix () in
 
-let classes =
-  List.concat
-    (List.mapi
-       (fun i ra ->
-         List.mapi
-           (fun j rb ->
-             if i = j then Pair ra
-             else if j < i then Suited (ra, rb) (* high first *)
-             else Offs (ra, rb)) (* high first *)
-           ranks)
-       ranks)
+    (* Arrays for regrets and cumulative strategy *)
+    let regret_sb = Array.init num_hands (fun _ -> [| 0.; 0. |]) in
+    let sum_sb = Array.init num_hands (fun _ -> [| 0.; 0. |]) in
+    let regret_bb = Array.init num_hands (fun _ -> [| 0.; 0. |]) in
+    let sum_bb = Array.init num_hands (fun _ -> [| 0.; 0. |]) in
 
-let nb = 169
+    let get_strat regrets =
+      let pos = Array.map (fun x -> if x > 0. then x else 0.) regrets in
+      let s = Array.fold_left ( +. ) 0. pos in
+      if s > 0. then Array.map (fun x -> x /. s) pos else [| 0.5; 0.5 |]
+    in
 
-let labels =
-  Array.of_list
-    (List.map
-       (function
-         | Pair r -> rank_to_string r ^ rank_to_string r
-         | Suited (a, b) -> rank_to_string a ^ rank_to_string b ^ "s"
-         | Offs (a, b) -> rank_to_string a ^ rank_to_string b ^ "o")
-       classes)
+    for t = 1 to iterations do
+      (* SB update: push vs fold *)
+      for i = 0 to num_hands - 1 do
+        let strat_sb = get_strat regret_sb.(i) in
+        let v_f = -0.5 in
+        let v_p = ref 0. in
+        for j = 0 to num_hands - 1 do
+          let strat_bb = get_strat regret_bb.(j) in
+          let e = equity.(i).(j) in
+          let u_pf = 1.0 in
+          let u_pc = (2.0 *. e) -. 1.0 in
+          v_p :=
+            !v_p
+            +. ((strat_bb.(0) *. u_pf) +. (strat_bb.(1) *. u_pc))
+               /. float num_hands
+        done;
+        let v_p = !v_p in
+        let util = (strat_sb.(0) *. v_f) +. (strat_sb.(1) *. v_p) in
+        regret_sb.(i).(0) <- regret_sb.(i).(0) +. (v_f -. util);
+        regret_sb.(i).(1) <- regret_sb.(i).(1) +. (v_p -. util);
+        sum_sb.(i).(0) <- sum_sb.(i).(0) +. strat_sb.(0);
+        sum_sb.(i).(1) <- sum_sb.(i).(1) +. strat_sb.(1)
+      done;
 
-let rep_hole = function
-  | Pair r -> ((r, Spades), (r, Hearts))
-  | Suited (a, b) -> ((a, Spades), (b, Spades))
-  | Offs (a, b) -> ((a, Spades), (b, Clubs))
+      (* BB update: call vs fold *)
+      for j = 0 to num_hands - 1 do
+        let strat_bb = get_strat regret_bb.(j) in
+        let v_f = -1.0 in
+        let v_c = ref 0. in
+        for i = 0 to num_hands - 1 do
+          let strat_sb = get_strat regret_sb.(i) in
+          let e = equity.(i).(j) in
+          let u_cf = 1.0 -. (2.0 *. e) in
+          v_c := !v_c +. (strat_sb.(1) *. u_cf /. float num_hands)
+        done;
+        let v_c = !v_c in
+        let util = (strat_bb.(0) *. v_f) +. (strat_bb.(1) *. v_c) in
+        regret_bb.(j).(0) <- regret_bb.(j).(0) +. (v_f -. util);
+        regret_bb.(j).(1) <- regret_bb.(j).(1) +. (v_c -. util);
+        sum_bb.(j).(0) <- sum_bb.(j).(0) +. strat_bb.(0);
+        sum_bb.(j).(1) <- sum_bb.(j).(1) +. strat_bb.(1)
+      done;
 
-(* ────────────────────────────────────────────────────────── *)
-(* 2.  Lazy equity cache  (10 000 trials per unseen pair)     *)
-(* ────────────────────────────────────────────────────────── *)
+      (* Progress logging *)
+      if t mod log_every = 0 then
+        let sum_pos arr =
+          Array.fold_left
+            (fun acc row ->
+              acc
+              +. Array.fold_left
+                   (fun a x -> a +. if x > 0. then x else 0.)
+                   0. row)
+            0. arr
+        in
+        let total = sum_pos regret_sb +. sum_pos regret_bb in
+        Printf.printf "[%8d] total_pos_regret=%.6f\n%!" t total
+    done;
 
-module EqKey = struct
-  type t = int * int
-
-  let hash (a, b) = a lxor (b lsl 9)
-  let equal = ( = )
+    let avg arr =
+      Array.map
+        (fun row ->
+          let s = row.(0) +. row.(1) in
+          if s > 0. then [| row.(0) /. s; row.(1) /. s |] else [| 0.5; 0.5 |])
+        arr
+    in
+    (avg sum_sb, avg sum_bb)
 end
-
-module Cache = Hashtbl.Make (EqKey)
-
-let eq_cache : ((float * float) * float) Cache.t = Cache.create 3000
-let eq_counter = ref 0
-
-let equity_cls i j =
-  match Cache.find_opt eq_cache (i, j) with
-  | Some v -> v
-  | None ->
-      incr eq_counter;
-      let h_i = rep_hole (List.nth classes i)
-      and h_j = rep_hole (List.nth classes j) in
-      let deck =
-        Deck.create ()
-        |> List.filter (fun c ->
-               c <> fst h_i && c <> snd h_i && c <> fst h_j && c <> snd h_j)
-      in
-      let ev = equity_exact ~trials:10_000 h_i h_j deck in
-      Cache.add eq_cache (i, j) ev;
-      ev
-
-(* ────────────────────────────────────────────────────────── *)
-(* 3.  CFR⁺ node structure                                    *)
-(* ────────────────────────────────────────────────────────── *)
-
-type node = {
-  mutable r : float array;
-  mutable s : float array;
-  mutable sum : float array;
-}
-
-let make_node () = { r = [| 0.; 0. |]; s = [| 0.5; 0.5 |]; sum = [| 0.; 0. |] }
-let oop_nodes = Array.init nb (fun _ -> make_node ()) (* opener / SB *)
-let ip_nodes = Array.init nb (fun _ -> make_node ()) (* caller / BB *)
-
-let regret_match n =
-  let p0 = max 0. n.r.(0) and p1 = max 0. n.r.(1) in
-  let d = p0 +. p1 in
-  if d = 0. then (
-    n.s.(0) <- 0.5;
-    n.s.(1) <- 0.5)
-  else (
-    n.s.(0) <- p0 /. d;
-    n.s.(1) <- p1 /. d)
-
-let accumulate n =
-  n.sum.(0) <- n.sum.(0) +. n.s.(0);
-  n.sum.(1) <- n.sum.(1) +. n.s.(1)
-
-(* ────────────────────────────────────────────────────────── *)
-(* 4.  One CFR⁺ outcome-sampling iteration                    *)
-(* ────────────────────────────────────────────────────────── *)
-
-let mccfr_iter () =
-  (* sample opener class *)
-  let i = Random.int nb in
-  let sb = oop_nodes.(i) in
-  regret_match sb;
-  let push = Random.float 1. < sb.s.(0) in
-
-  (* utilities measured relative to stacks BEFORE blinds; SB posts 0.5, BB posts
-     1.0 *)
-  let util_push, util_fold =
-    if not push then (-0.5, -0.5) (* SB loses his small blind *)
-    else
-      (* sample one caller class *)
-      let j = Random.int nb in
-      let bb = ip_nodes.(j) in
-      regret_match bb;
-      let call = Random.float 1. < bb.s.(0) in
-
-      (* showdown equity *)
-      let (wSB, _), _ = equity_cls i j in
-
-      (* caller utilities *)
-      let util_call_ip = -.((1.5 *. wSB) -. 1.) and util_muck_ip = 0.5 in
-      let ev_ip = (bb.s.(0) *. util_call_ip) +. (bb.s.(1) *. util_muck_ip) in
-      bb.r.(0) <- bb.r.(0) +. (util_call_ip -. ev_ip);
-      bb.r.(1) <- bb.r.(1) +. (util_muck_ip -. ev_ip);
-      accumulate bb;
-
-      (* opener utilities *)
-      let util_call_sb = (1.5 *. wSB) -. 1. and util_muck_sb = 1.0 in
-      let util_push_sb = if call then util_call_sb else util_muck_sb in
-      (util_push_sb, -0.5)
-  in
-  (* update opener regrets *)
-  let ev_sb = (sb.s.(0) *. util_push) +. (sb.s.(1) *. util_fold) in
-  sb.r.(0) <- sb.r.(0) +. (util_push -. ev_sb);
-  sb.r.(1) <- sb.r.(1) +. (util_fold -. ev_sb);
-  accumulate sb
-
-(* ────────────────────────────────────────────────────────── *)
-(* 5.  Exploitability (average positive regret)               *)
-(* ────────────────────────────────────────────────────────── *)
-
-let exploit () =
-  let pos n = max 0. n.r.(0) +. max 0. n.r.(1) in
-  let tot =
-    Array.fold_left (fun a n -> a +. pos n) 0. oop_nodes
-    +. Array.fold_left (fun a n -> a +. pos n) 0. ip_nodes
-  in
-  tot /. float_of_int (2 * nb)
-
-(* ────────────────────────────────────────────────────────── *)
-(* 6.  Public solver entrance                                 *)
-(* ────────────────────────────────────────────────────────── *)
-
-let solve_ranges ?(iters = 100_000) ?(eps = 0.01) () =
-  self_init ();
-
-  for t = 1 to iters do
-    mccfr_iter ();
-    if t mod 1_000 = 0 then
-      printf "iter %6d   cache %5d   exploit %.4f\n%!" t !eq_counter
-        (exploit ());
-    if t mod 5_000 = 0 && exploit () <= eps then (
-      printf ">>> converged at iter %d  exploit %.4f\n%!" t (exploit ());
-      raise Exit)
-  done;
-
-  (* build frequency arrays *)
-  let oop =
-    Array.init nb (fun i ->
-        let n = oop_nodes.(i) in
-        n.sum.(0) /. max 1e-9 (n.sum.(0) +. n.sum.(1)))
-  in
-  let ip =
-    Array.init nb (fun i ->
-        let n = ip_nodes.(i) in
-        n.sum.(0) /. max 1e-9 (n.sum.(0) +. n.sum.(1)))
-  in
-  (oop, ip)
