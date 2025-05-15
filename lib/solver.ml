@@ -1,4 +1,3 @@
-(* ─────────────────────────── solver.ml ─────────────────────────── *)
 open GameState
 open Card
 open Yojson.Basic.Util
@@ -15,15 +14,15 @@ let map_of_json (j : Yojson.Basic.t) : float StringMap.t =
        (fun m (k, v) -> StringMap.add k (to_float v) m)
        StringMap.empty
 
-let load_ranges (path : string) : range_table =
-  let j = Yojson.Basic.from_file path in
-  {
-    ip = j |> member "ip" |> map_of_json;
-    oop = j |> member "oop" |> map_of_json;
-  }
+let load_ranges (ip_path : string) (oop_path : string) : range_table =
+  let ip_json = Yojson.Basic.from_file ip_path in
+  let oop_json = Yojson.Basic.from_file oop_path in
+  { ip = map_of_json ip_json; oop = map_of_json oop_json }
 
 let ranges_ref : range_table option ref = ref None
-let init_ranges (path : string) : unit = ranges_ref := Some (load_ranges path)
+
+let init_ranges (ip_path : string) (oop_path : string) : unit =
+  ranges_ref := Some (load_ranges ip_path oop_path)
 
 let get_ranges () : range_table =
   match !ranges_ref with
