@@ -520,12 +520,16 @@ let gameState_tests =
          );
        ]
 
+(** [prune_deck h1 h2] creates a deck without the cards in [h1] and [h2]. *)
 let prune_deck h1 h2 =
   let d0 = Nlh.Deck.create () in
   List.filter
     (fun c -> c <> fst h1 && c <> snd h1 && c <> fst h2 && c <> snd h2)
     d0
 
+(** [make_test (label, (h1a, h1b), (h2a, h2b))] creates OUnit2 test cases for
+    hero vs. villain equities, ensuring that they sum to 1 or within a very
+    small margin of 1. *)
 let make_test (label, (h1a, h1b), (h2a, h2b)) =
   label >:: fun _ ->
   let deck = prune_deck (h1a, h1b) (h2a, h2b) in
@@ -686,7 +690,7 @@ let solver_tests =
          >:: fun _ ->
            init_ranges "../data/test_ip_ranges.json"
              "../data/test_oop_ranges.json";
-           let gs = Nlh.GameState.create "Retep" 100.0 1.0 in
+           let gs = Nlh.GameState.create "Retep" 4000.0 3.0 in
            let decision = output_decision gs [ (Ace, Spades); (Ace, Hearts) ] in
            assert_equal true decision ~printer:string_of_bool );
          ( "output_decision should use the OOP table when out of position"
@@ -694,7 +698,7 @@ let solver_tests =
            init_ranges "../data/test_ip_ranges.json"
              "../data/test_oop_ranges.json";
            let gs =
-             Nlh.GameState.create "Retep" 100.0 1.0
+             Nlh.GameState.create "Retep" 4000.0 3.0
              |> Nlh.GameState.update_player
            in
            let decision = output_decision gs [ (Ace, Spades); (Ace, Hearts) ] in
@@ -745,30 +749,31 @@ let equilibrium_tests =
              bb );
        ]
 
+(** [with_freq freq f] creates a mock range for pocket aces with frequency
+    [freq] and runs [f]. *)
 let with_freq freq f =
   let ip_tbl = Nlh.Solver.StringMap.(empty |> add "AA" freq) in
   let oop_tbl = Nlh.Solver.StringMap.empty in
   ranges_ref := Some { ip = ip_tbl; oop = oop_tbl };
   f ()
 
-let random_out_decision =
-  Test.make ~name:"output_decision empirical frequency matches lookup"
-    ~count:2000
-    (QCheck.make ~print:string_of_float
-       (Gen.oneofl [ 0.0; 0.25; 0.5; 0.75; 1.0 ]))
-    (fun freq ->
-      let gs = Nlh.GameState.create "Retep" 100.0 1.0 in
-      let trials = 1000 in
-      let pos =
-        List.init trials (fun _ ->
-            with_freq freq (fun () ->
-                output_decision gs [ (Ace, Spades); (Ace, Hearts) ]))
-        |> List.filter Fun.id |> List.length
-      in
-      let p = float_of_int pos /. float_of_int trials in
-      abs_float (p -. freq) < 0.10)
-
-let qcheck_solver_tests = QCheck_ounit.to_ounit2_test random_out_decision
+let qcheck_solver_tests =
+  QCheck_ounit.to_ounit2_test
+    (Test.make ~name:"output_decision empirical frequency matches lookup"
+       ~count:2000
+       (QCheck.make ~print:string_of_float
+          (Gen.oneofl [ 0.0; 0.25; 0.5; 0.75; 1.0 ]))
+       (fun freq ->
+         let gs = Nlh.GameState.create "Retep" 5000.0 2.0 in
+         let trials = 1000 in
+         let pos =
+           List.init trials (fun _ ->
+               with_freq freq (fun () ->
+                   output_decision gs [ (Ace, Spades); (Ace, Hearts) ]))
+           |> List.filter Fun.id |> List.length
+         in
+         let p = float_of_int pos /. float_of_int trials in
+         abs_float (p -. freq) < 0.10))
 
 let _ =
   let open OUnit2 in
