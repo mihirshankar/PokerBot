@@ -18,6 +18,8 @@ val create : string -> float -> float -> state
    name of each player, the bankroll and the size of the blind*)
 
 val update_player : state -> state
+(** [update_player st] toggles the [player_first] field in [st], switching the
+    order of play for the next hand. *)
 
 val update_pot : state -> float -> state
 (**[update_pot] updates the pot size based on the current state of the game and

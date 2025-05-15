@@ -8,12 +8,16 @@ type handRanking =
   | FullHouse
   | FourKind
   | StraightFlush
-  | RoyalFlush  (** Alias for poker hand rankings *)
+  | RoyalFlush
+      (** [handRanking] enumerates the possible ranked types of poker hands,
+          from weakest (HighCard) to strongest (RoyalFlush). *)
 
 type hand = {
   hand : handRanking;
   strength : int list;
 }
+(** A [hand] record contains the hand's ranking and a list of strength
+    tiebreakers (e.g. kicker cards). Used to compare poker hands. *)
 
 val get_hand : hand -> handRanking
 (** [get_hand hand_eval] returns the type of poker hand from the hand

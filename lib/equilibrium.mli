@@ -28,5 +28,6 @@ val index_of_class : hand_class -> int
 (** Index lookup for a given hand class in the canonical 13×13 ordering. *)
 
 val generate_stub_ranges : unit -> float array * float array
-(** Generates dummy shove/call ranges for out-of-position (OOP) and in-position
-    (IP) play. Each array has 169 floats in [0.0, 1.0]. *)
+(** [generate_stub_ranges ()] returns a pair of arrays representing simulated
+    frequencies for pushing (OOP) and calling (IP) for all 169 preflop hand
+    classes. Each float is between [0.0] and [1.0]. *)
