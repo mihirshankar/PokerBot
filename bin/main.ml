@@ -25,10 +25,8 @@ let card_top = "+----+"
 
 let card_box = [| "┌─────┐"; "│     │"; "│     │"; "└─────┘" |]
 
-
-
 let display_equity (player_cards : card list) (bot_cards : card list)
-    (deck : card list): unit =
+    (deck : card list) : unit =
   let pair_from_list = function
     | [ c1; c2 ] -> (c1, c2)
     | _ -> invalid_arg "Hole-card list must contain exactly two cards"
@@ -102,7 +100,8 @@ let rec continue_loop game =
   in
   if not cond then (
     Printf.printf
-      "%s%sThank you for playing poker.%s\nYour total take away is: %s%s$%.2f%s\n"
+      "%s%sThank you for playing poker.%s\n\
+       Your total take away is: %s%s$%.2f%s\n"
       bold red reset bold green game.bankroll_player reset;
     exit 0)
   else if game.bankroll_player <= 0. then (
@@ -459,4 +458,5 @@ let rec main_loop () =
 
 let () =
   Random.self_init ();
+  Nlh.Solver.init_ranges "data/ranges.json";
   main_loop ()
