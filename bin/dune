@@ -6,4 +6,4 @@
 (executable
  (name nash_exec)
  (modules nash_exec)
- (libraries nlh))
+ (libraries nlh yojson))

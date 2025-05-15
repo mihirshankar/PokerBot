@@ -458,5 +458,5 @@ let rec main_loop () =
 
 let () =
   Random.self_init ();
-  Nlh.Solver.init_ranges "data/ranges.json";
+  Nlh.Solver.init_ranges "data/ip_ranges.json" "data/oop_ranges.json";
   main_loop ()

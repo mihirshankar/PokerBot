@@ -14,10 +14,11 @@ let map_of_json (j : Yojson.Basic.t) : float StringMap.t =
        (fun m (k, v) -> StringMap.add k (to_float v) m)
        StringMap.empty
 
-let load_ranges (ip_path : string) (oop_path : string) : range_table =
-  let ip_json = Yojson.Basic.from_file ip_path in
-  let oop_json = Yojson.Basic.from_file oop_path in
-  { ip = map_of_json ip_json; oop = map_of_json oop_json }
+let load_ranges ip_path oop_path : range_table =
+  {
+    ip = Yojson.Basic.from_file ip_path |> map_of_json;
+    oop = Yojson.Basic.from_file oop_path |> map_of_json;
+  }
 
 let ranges_ref : range_table option ref = ref None
 
@@ -69,4 +70,4 @@ let output_decision (st : GameState.state) (cards : card list) : bool =
     | None -> 0.0
   in
   Random.self_init ();
-  Random.float 1.0 < freq (* true → shove | false → fold *)
+  Random.float 1.0 < freq

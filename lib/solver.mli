@@ -2,7 +2,7 @@
 
 (** {1 Initialisation} *)
 
-val init_ranges : string -> unit
+val init_ranges : string -> string -> unit
 (** [init_ranges path] loads the JSON frequency table (see README for format).
     Call it once at start-up if you need a custom file; otherwise the solver
     will auto-load ["ranges.json"] the first time it is used. *)
