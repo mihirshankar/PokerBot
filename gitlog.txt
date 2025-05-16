@@ -1,3 +1,184 @@
+commit 35b9f5bdc1c4b7d307ed2eada55136323def43e2
+Author: Sucheer Maddury <sm2939@cornell.edu>
+Date:   Thu May 15 22:04:09 2025 -0400
+
+    cleaned up the repo.
+
+commit 26086d7c9ee83b4dba9b6b59ce6fceae6b7cdfdf
+Author: Sucheer Maddury <sm2939@cornell.edu>
+Date:   Thu May 15 21:34:18 2025 -0400
+
+    Cleaned main
+
+commit 21d77942410db37ae8ef4e13dd35b0adc67745b9
+Merge: 6c58dfc 849fcd9
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu May 15 17:59:10 2025 -0400
+
+    Merge branch 'main' of github.coecis.cornell.edu:sm2939/Functional-Four
+
+commit 6c58dfc4b4287d04e9989d309d464d565e6e1d89
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu May 15 17:59:07 2025 -0400
+
+    added images in jpg format
+
+commit 849fcd9f9511adf176a1408643f890474b47d284
+Merge: 06ae926 3ed65ac
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Thu May 15 17:57:13 2025 -0400
+
+    Merge branch 'main' of github.coecis.cornell.edu:sm2939/Functional-Four
+
+commit 06ae926488b2b4fb4ac9fc9015b1f3cab85e55a1
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Thu May 15 17:56:58 2025 -0400
+
+    updated documentation in main.ml
+
+commit 3ed65ac36de9a6e5fb63199e1b1079235f632d9d
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu May 15 17:54:38 2025 -0400
+
+    Added images of ranges and updated install instructions
+
+commit 25163303a88c198de332e5dfb80d2ad0dea01aec
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu May 15 17:23:53 2025 -0400
+
+    Document test helper functions
+
+commit 9ff906fe75712e8d1551a59306699d22649a4a0b
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Thu May 15 17:05:21 2025 -0400
+
+    added limit on small blind to ensure big blind less than bankroll
+
+commit 52e14f40171cc050fb30f6a56c643c7bb0ccfe6a
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu May 15 16:48:41 2025 -0400
+
+    Added functionality to write IP/OOP ranges to txt files as well
+
+commit 9abffc8261a248291256fb8a50ac409959c109d9
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu May 15 16:37:01 2025 -0400
+
+    Added QCheck test to improve output decision testing
+
+commit 0bb658171d0d349e524e957ded9d8570b5c12872
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu May 15 16:06:15 2025 -0400
+
+    Improved bisect coverage for solver and equilibrium. Refactored equilibrium to extract testable components.
+
+commit a7e936f5458f111d380d31dc06a01b1d90d9b1dc
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu May 15 14:17:59 2025 -0400
+
+    Testing suite for buckets.ml
+
+commit de1881d99058741ce5d47c15593f55ce1b141d60
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu May 15 14:07:56 2025 -0400
+
+    Documented buckets.ml
+
+commit bf47daa357b2d277ac5a5fc9f58f46fa0aa4a5a7
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu May 15 14:00:47 2025 -0400
+
+    Documented equilibrium.ml
+
+commit ddf851da93e3eaffaafe20a7a01c0d269c092f96
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu May 15 13:49:14 2025 -0400
+
+    Refactored equilibrium solver to use a logistic mix to compute ranges, finalized outputting JSON
+
+commit 333897f0f278e9ebf187d48007f4b2b55a945e7e
+Merge: 7c663f6 bab3ba4
+Author: Ayan <ak2668@cornell.edu>
+Date:   Thu May 15 08:37:15 2025 -0400
+
+    Merge branch 'main' of github.coecis.cornell.edu:sm2939/Functional-Four
+
+commit bab3ba4598a02192ea63046c92c3bf3535ee40d1
+Author: Sucheer Maddury <sm2939@cornell.edu>
+Date:   Thu May 15 03:24:47 2025 -0400
+
+    Fixing nash
+
+commit a0638498c75e823b37309a5cc06f74cd4d1f5b41
+Author: Mihir <ms3785@cornell.edu>
+Date:   Thu May 15 02:30:59 2025 -0400
+
+    Updated hand.mli and solver.mli as seen fit
+
+commit f1fa0cbb84da553d60f1ee2ffbf66bff2d5a7f42
+Author: Sucheer Maddury <sm2939@cornell.edu>
+Date:   Thu May 15 02:25:57 2025 -0400
+
+    Pseudo
+
+commit 6a52ddc7fc539ca8f59131f2dca08e46160f6d15
+Author: Mihir <ms3785@cornell.edu>
+Date:   Thu May 15 02:20:24 2025 -0400
+
+    Updated all .mli files
+    
+    - ensured comments met specfication according to guidelines
+
+commit e677d2f6d8eb6031a447af83e6d47e023f3cf540
+Author: Mihir <ms3785@cornell.edu>
+Date:   Thu May 15 02:14:45 2025 -0400
+
+    Updated main file
+    
+    - Un-nested helper function to follow A0 guidelines for 6
+
+commit ec58f60e0cb6dd9e6344eb14a9e08160e1a62613
+Author: Mihir <ms3785@cornell.edu>
+Date:   Thu May 15 01:54:08 2025 -0400
+
+    Added .mli files for equilibrium and equity
+
+commit b6c900ddbb98a71351eebe07efcb5240d0f93d84
+Author: Mihir <ms3785@cornell.edu>
+Date:   Thu May 15 00:37:19 2025 -0400
+
+    Updated solver to take in two files. One for IP and another for OOP
+
+commit 695a591482649583e8ec9003a3ce1e4258527111
+Author: Sucheer Maddury <sm2939@cornell.edu>
+Date:   Wed May 14 23:57:31 2025 -0400
+
+    Stub equilibrium
+
+commit 2979751914c7e15580dc35e39fb98bb889af0f70
+Author: Mihir <ms3785@cornell.edu>
+Date:   Wed May 14 23:51:12 2025 -0400
+
+    added json file, for testing, in which bot goes all-in 100% of the time
+
+commit f3e1ad94bb8f3115f5e44e27e000f244e1ab5968
+Author: Mihir <ms3785@cornell.edu>
+Date:   Wed May 14 23:41:58 2025 -0400
+
+    Fix Solver so that it runs smoothly with driver
+
+commit ffd3345087e904798d0f0fbf76b9841444e5500e
+Author: Rohan Sonakya <rss359@cornell.edu>
+Date:   Wed May 14 23:06:06 2025 -0400
+
+    updated gui text
+
+commit 7f38a0f03ddc2c6acc4ba01a61026098639bac5f
+Author: Sucheer Maddury <sm2939@cornell.edu>
+Date:   Wed May 14 22:48:52 2025 -0400
+
+    git issue
+
 commit 7d9288f3f306b1bddc120b166619dbb178d2fe81
 Author: Sucheer Maddury <sm2939@cornell.edu>
 Date:   Wed May 14 22:48:29 2025 -0400
@@ -47,6 +228,24 @@ Author: Sucheer Maddury <sm2939@cornell.edu>
 Date:   Wed May 14 20:12:17 2025 -0400
 
     Equity solver v1. Fixed some hand issues.
+
+commit 7c663f6abce4ac2d312da59cbb75df9bc35fc672
+Author: Ayan <ak2668@cornell.edu>
+Date:   Wed May 14 18:21:48 2025 -0400
+
+    Added game state test case for split pot
+
+commit a125235a8315b369e12ee7bd9c35af6fd14b3a59
+Author: Ayan <ak2668@cornell.edu>
+Date:   Wed May 14 18:18:17 2025 -0400
+
+    Fixed bug where chop pots went entirely to the player instead of between the player and the bot
+
+commit a2bf356219273fb33bd9d3fcd160cf7f2ca98200
+Author: Ayan <ak2668@cornell.edu>
+Date:   Wed May 14 17:46:01 2025 -0400
+
+    Added qcheck testing for deck.ml
 
 commit c2d22079545d78bee5c8257b61a254d148e2f527
 Author: Ayan <ak2668@cornell.edu>
