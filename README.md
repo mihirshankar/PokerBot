@@ -46,4 +46,9 @@ Beyond the data structures and frontend, a few algorithm sets were used to achie
 |:----------------------:|:----------------------:|
 | ![BB](data/IP_Ranges_Image.jpg) | ![SB](data/OOP_Ranges_Image.jpg) |
 
+## Appendix (some math): 
+In order for our algorithms to terminate in a reasonable amount of time, we used some optimizations. As a note, OCaml is a relatively fast language to begin with. 
+1. A full combinatorial approach to equity requires iterating over all possible boards, which is ${48\choose 5} \approx 1.71 \text{ million combinations}$. Via random variables, we can understand the standard error as $\sqrt{\frac{p(1-p)}{n}}$, where $p$ is the ground truth and $n$ is the number of trials. Inuitively and via a simple symmetry argument, the average $p \approx 0.5$, and $n=10000$. $\implies SE \approx 0.005 = \pm 0.5\%$. With a small maximal error bound, our Monte Carlo approach is $\sim 170$ times faster.
+2. Without bucketing, we must calculate ${52\choose 2} \cdot {52\choose 2} \approx 1.76 \text{ million}$ preflop matchups. By treating all different suit combinations (barring whether a hand is suited or not, which we still care about) as the same, we reduce this to $169 \cdot 169 \approx 29000$, while sacrificing trivial accuracy (real solvers also use this strategy). This method is $\sim 62$ times faster.
 
+In total, instead of our total strategy finder taking on the order of 4-6 months, it takes about 20 minutes.
