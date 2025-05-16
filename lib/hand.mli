@@ -87,6 +87,7 @@ val check_royal_flush : Card.card list -> int list option
 (** [check_royal_flush cards] checks for a royal flush (A-K-Q-J-T of same suit).
     Returns [Some [14]] (Ace high) if found, or [None]. *)
 
+
 val calculate_hand : Card.card list -> Card.card list -> int * int list
 (** [calculate_hand board hole] evaluates the best possible hand from the given
     [board] and [hole] cards. Returns a tuple containing the hand ranking and

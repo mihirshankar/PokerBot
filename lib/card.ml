@@ -20,6 +20,16 @@ type suit =
   | Spades
 
 type card = rank * suit
+(* AF: A value of type [card] represents a single playing card from a standard
+   52-card deck. The first element of the pair is the [rank] of the card, and
+   the second element is the [suit]. For example, the value (Ace, Spades)
+   represents the Ace of Spades.
+
+   RI: Any [card] value must consist of a valid [rank] and a valid [suit], both
+   drawn from their respective variant types. Because both [rank] and [suit] are
+   algebraic data types with fixed constructors, the OCaml type system
+   guarantees that all values of type [card] are valid by construction and no
+   illegal state can be represented. *)
 
 let rank_to_string = function
   | Two -> "2"

@@ -242,7 +242,7 @@ let rec continue_loop game =
           reset;
         get_user_input ()
   in
-  let d1 =
+  let decision1 =
     if game.player_first then (
       Printf.printf
         "\n\
@@ -258,11 +258,11 @@ let rec continue_loop game =
         bold cyan reset bold white reset bold magenta reset bold white reset;
       Nlh.Solver.output_decision game bot_cards)
   in
-  (match d1 with
+  (match decision1 with
   | true ->
       Printf.printf "%s%s\nPlayer 1 decided to go all-in!%s\n" bold green reset
   | false -> Printf.printf "%s%s\nPlayer 1 decided to fold.%s\n" bold red reset);
-  if not d1 then
+  if not decision1 then
     if updated_game.player_first then
       let bot_stack = bot_stack +. updated_game.pot_size in
       let prefinal_state = Nlh.GameState.update_pot updated_game 0. in
@@ -296,16 +296,16 @@ let rec continue_loop game =
     in
     let player_stack = if updated_game.player_first then 0. else player_stack in
     let bot_stack = if updated_game.player_first then bot_stack else 0. in
-    let d2 =
+    let decision2 =
       if updated_game.player_first then
         Nlh.Solver.output_decision updated_game bot_cards
       else get_user_input ()
     in
-    (match d2 with
+    (match decision2 with
     | true ->
         Printf.printf "%s%sPlayer 2 decided to go all-in!%s\n" bold green reset
     | false -> Printf.printf "%s%sPlayer 2 decided to fold.%s\n" bold red reset);
-    if not d2 then
+    if not decision2 then
       if updated_game.player_first then
         let player_stack = player_stack +. updated_game.pot_size in
         let prefinal_state = Nlh.GameState.update_pot updated_game 0. in

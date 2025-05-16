@@ -16,6 +16,23 @@ type hand = {
   hand : handRanking;
   strength : int list;
 }
+(* AF: A value of type [hand] represents a ranked poker hand. The [hand] field
+   indicates the classification of the hand (e.g., FullHouse, Flush). The
+   [strength] field is a list of integers (2 to 14) representing card ranks used
+   to compare two hands of the same ranking. The list is ordered from most
+   significant to least significant tie-breaker. For example, a Three of a Kind
+   with three 10s, a King, and an Eight would be represented as {hand =
+   ThreeKind; strength = [10; 13; 8]}.
+
+   RI: For any value [h] of type [hand], all elements in [h.strength] must be
+   integers in the range 2 through 14, corresponding to valid poker card ranks.
+   The length and structure of [strength] must be consistent with the hand
+   classification: HighCard and Flush require 5 descending ranks; OnePair
+   requires a pair rank followed by 3 kickers; TwoPair requires 2 pair ranks
+   followed by a kicker; ThreeKind requires a triplet and 2 kickers; Straight
+   and StraightFlush require a single high card rank; FullHouse requires a
+   triple and a pair; FourKind requires a quadruplet and a kicker; RoyalFlush is
+   represented by [14] (Ace-high only). *)
 
 let get_hand h = h.hand
 let get_strength h = h.strength

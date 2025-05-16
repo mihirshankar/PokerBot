@@ -2,6 +2,18 @@ open Card
 
 type deck = Card.card list
 
+(* AF: A value of type [deck] represents an ordered sequence of playing cards.
+   Each element in the list is a [Card.card], corresponding to a card in a
+   standard 52-card deck. The head of the list represents the top of the deck;
+   the tail represents the bottom. For example, the list [c1; c2; c3] means that
+   c1 is the next card to be drawn.
+
+   RI: A valid [deck] must contain no duplicate cards. Each [Card.card] must
+   appear at most once in the list. All cards must be valid (rank, suit) pairs,
+   which is ensured by the OCaml type system. However, uniqueness is not
+   enforced by types and must be checked or enforced manually when creating,
+   shuffling, or modifying the deck. *)
+
 let create () : deck =
   let suits = [ Hearts; Diamonds; Clubs; Spades ] in
   let ranks =
