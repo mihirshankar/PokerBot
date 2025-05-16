@@ -26,6 +26,112 @@ let full_card_compare (r1, s1) (r2, s2) =
   | 0 -> Stdlib.compare s1 s2
   | x -> x
 
+(** [prune_deck h1 h2] creates a deck without the cards in [h1] and [h2]. *)
+let prune_deck h1 h2 =
+  let d0 = Nlh.Deck.create () in
+  List.filter
+    (fun c -> c <> fst h1 && c <> snd h1 && c <> fst h2 && c <> snd h2)
+    d0
+
+(** [make_test (label, (h1a, h1b), (h2a, h2b))] creates OUnit2 test cases for
+    hero vs. villain equities, ensuring that they sum to 1 or within a very
+    small margin of 1. *)
+let make_test (label, (h1a, h1b), (h2a, h2b)) =
+  label >:: fun _ ->
+  let deck = prune_deck (h1a, h1b) (h2a, h2b) in
+  let eq = equity_exact (h1a, h1b) (h2a, h2b) deck in
+  let (w1, w2), t = eq in
+  Printf.printf "%s: Hero equity = %.4f\n%!" label w1;
+  let sum = w1 +. w2 +. t in
+  assert_bool
+    (Printf.sprintf "%s: sum to 1, got %.6f" label sum)
+    (abs_float (sum -. 1.0) < 1e-4)
+
+let equity_tests =
+  "Equity calculator testing suite"
+  >::: [
+         make_test
+           ( "AA vs KK",
+             ((Ace, Spades), (Ace, Hearts)),
+             ((King, Spades), (King, Hearts)) );
+         make_test
+           ( "AKs vs QJs",
+             ((Ace, Hearts), (King, Hearts)),
+             ((Queen, Spades), (Jack, Spades)) );
+         make_test
+           ( "TT vs 99",
+             ((Ten, Clubs), (Ten, Diamonds)),
+             ((Nine, Clubs), (Nine, Diamonds)) );
+         make_test
+           ( "76s vs 65s",
+             ((Seven, Spades), (Six, Spades)),
+             ((Six, Clubs), (Five, Clubs)) );
+         make_test
+           ( "AKo vs AQo",
+             ((Ace, Diamonds), (King, Clubs)),
+             ((Ace, Clubs), (Queen, Spades)) );
+         make_test
+           ( "A5s vs 33",
+             ((Ace, Clubs), (Five, Clubs)),
+             ((Three, Hearts), (Three, Spades)) );
+         make_test
+           ( "KTs vs JTs",
+             ((King, Hearts), (Ten, Hearts)),
+             ((Jack, Diamonds), (Ten, Diamonds)) );
+         make_test
+           ( "QJo vs KQo",
+             ((Queen, Hearts), (Jack, Hearts)),
+             ((King, Diamonds), (Queen, Diamonds)) );
+         make_test
+           ( "22 vs 33",
+             ((Two, Clubs), (Two, Diamonds)),
+             ((Three, Clubs), (Three, Diamonds)) );
+         make_test
+           ( "88 vs 77",
+             ((Eight, Spades), (Eight, Clubs)),
+             ((Seven, Hearts), (Seven, Diamonds)) );
+         make_test
+           ( "ATs vs A6s",
+             ((Ace, Spades), (Ten, Spades)),
+             ((Ace, Diamonds), (Six, Diamonds)) );
+         make_test
+           ( "ATo vs A6o",
+             ((Ace, Hearts), (Ten, Clubs)),
+             ((Ace, Clubs), (Six, Hearts)) );
+         make_test
+           ( "KJo vs QTo",
+             ((King, Spades), (Jack, Diamonds)),
+             ((Queen, Clubs), (Ten, Hearts)) );
+         make_test
+           ( "J9s vs T8s",
+             ((Jack, Hearts), (Nine, Hearts)),
+             ((Ten, Clubs), (Eight, Clubs)) );
+         make_test
+           ( "54s vs 43s",
+             ((Five, Clubs), (Four, Clubs)),
+             ((Four, Diamonds), (Three, Diamonds)) );
+         make_test
+           ( "98o vs 87o",
+             ((Nine, Diamonds), (Eight, Clubs)),
+             ((Eight, Hearts), (Seven, Spades)) );
+         make_test
+           ( "KK vs QQ",
+             ((King, Clubs), (King, Diamonds)),
+             ((Queen, Hearts), (Queen, Spades)) );
+         make_test
+           ( "QJs vs QJo",
+             ((Queen, Clubs), (Jack, Clubs)),
+             ((Queen, Hearts), (Jack, Diamonds)) );
+         make_test
+           ( "99 vs 66",
+             ((Nine, Spades), (Nine, Hearts)),
+             ((Six, Clubs), (Six, Diamonds)) );
+         make_test
+           ( "33 vs 22",
+             ((Three, Diamonds), (Three, Clubs)),
+             ((Two, Hearts), (Two, Spades)) );
+       ]
+
 let card_tests =
   "Card testing suite"
   >::: [
@@ -520,111 +626,6 @@ let gameState_tests =
          );
        ]
 
-(** [prune_deck h1 h2] creates a deck without the cards in [h1] and [h2]. *)
-let prune_deck h1 h2 =
-  let d0 = Nlh.Deck.create () in
-  List.filter
-    (fun c -> c <> fst h1 && c <> snd h1 && c <> fst h2 && c <> snd h2)
-    d0
-
-(** [make_test (label, (h1a, h1b), (h2a, h2b))] creates OUnit2 test cases for
-    hero vs. villain equities, ensuring that they sum to 1 or within a very
-    small margin of 1. *)
-let make_test (label, (h1a, h1b), (h2a, h2b)) =
-  label >:: fun _ ->
-  let deck = prune_deck (h1a, h1b) (h2a, h2b) in
-  let eq = equity_exact (h1a, h1b) (h2a, h2b) deck in
-  let (w1, w2), t = eq in
-  Printf.printf "%s: Hero equity = %.4f\n%!" label w1;
-  let sum = w1 +. w2 +. t in
-  assert_bool
-    (Printf.sprintf "%s: sum to 1, got %.6f" label sum)
-    (abs_float (sum -. 1.0) < 1e-4)
-
-let equity_tests =
-  "Equity calculator testing suite"
-  >::: [
-         make_test
-           ( "AA vs KK",
-             ((Ace, Spades), (Ace, Hearts)),
-             ((King, Spades), (King, Hearts)) );
-         make_test
-           ( "AKs vs QJs",
-             ((Ace, Hearts), (King, Hearts)),
-             ((Queen, Spades), (Jack, Spades)) );
-         make_test
-           ( "TT vs 99",
-             ((Ten, Clubs), (Ten, Diamonds)),
-             ((Nine, Clubs), (Nine, Diamonds)) );
-         make_test
-           ( "76s vs 65s",
-             ((Seven, Spades), (Six, Spades)),
-             ((Six, Clubs), (Five, Clubs)) );
-         make_test
-           ( "AKo vs AQo",
-             ((Ace, Diamonds), (King, Clubs)),
-             ((Ace, Clubs), (Queen, Spades)) );
-         make_test
-           ( "A5s vs 33",
-             ((Ace, Clubs), (Five, Clubs)),
-             ((Three, Hearts), (Three, Spades)) );
-         make_test
-           ( "KTs vs JTs",
-             ((King, Hearts), (Ten, Hearts)),
-             ((Jack, Diamonds), (Ten, Diamonds)) );
-         make_test
-           ( "QJo vs KQo",
-             ((Queen, Hearts), (Jack, Hearts)),
-             ((King, Diamonds), (Queen, Diamonds)) );
-         make_test
-           ( "22 vs 33",
-             ((Two, Clubs), (Two, Diamonds)),
-             ((Three, Clubs), (Three, Diamonds)) );
-         make_test
-           ( "88 vs 77",
-             ((Eight, Spades), (Eight, Clubs)),
-             ((Seven, Hearts), (Seven, Diamonds)) );
-         make_test
-           ( "ATs vs A6s",
-             ((Ace, Spades), (Ten, Spades)),
-             ((Ace, Diamonds), (Six, Diamonds)) );
-         make_test
-           ( "ATo vs A6o",
-             ((Ace, Hearts), (Ten, Clubs)),
-             ((Ace, Clubs), (Six, Hearts)) );
-         make_test
-           ( "KJo vs QTo",
-             ((King, Spades), (Jack, Diamonds)),
-             ((Queen, Clubs), (Ten, Hearts)) );
-         make_test
-           ( "J9s vs T8s",
-             ((Jack, Hearts), (Nine, Hearts)),
-             ((Ten, Clubs), (Eight, Clubs)) );
-         make_test
-           ( "54s vs 43s",
-             ((Five, Clubs), (Four, Clubs)),
-             ((Four, Diamonds), (Three, Diamonds)) );
-         make_test
-           ( "98o vs 87o",
-             ((Nine, Diamonds), (Eight, Clubs)),
-             ((Eight, Hearts), (Seven, Spades)) );
-         make_test
-           ( "KK vs QQ",
-             ((King, Clubs), (King, Diamonds)),
-             ((Queen, Hearts), (Queen, Spades)) );
-         make_test
-           ( "QJs vs QJo",
-             ((Queen, Clubs), (Jack, Clubs)),
-             ((Queen, Hearts), (Jack, Diamonds)) );
-         make_test
-           ( "99 vs 66",
-             ((Nine, Spades), (Nine, Hearts)),
-             ((Six, Clubs), (Six, Diamonds)) );
-         make_test
-           ( "33 vs 22",
-             ((Three, Diamonds), (Three, Clubs)),
-             ((Two, Hearts), (Two, Spades)) );
-       ]
 
 let buckets_tests =
   "Buckets testing suite"
