@@ -21,7 +21,7 @@ title: "NLH Heads-Up All-in/Fold Solver"
 # OK if this is a Cornell Github link, but public gallery viewers won't be able to see it.
 git-repo: "https://github.coecis.cornell.edu/sm2939/Functional-Four"
 # Replace the URL with your own demo video.
-demo-video-url: "https://youtu.be/UHye5_Ll_7o"
+demo-video-url: "https://youtu.be/TyIcIEck9lI"
 # Write a short, attention-grabbing description of your project.
 desc: >
   Our project is a simplified poker solver for No-Limit Hold'em Heads-Up All-In or Fold scenarios. 
